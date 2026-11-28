@@ -21,7 +21,7 @@ export interface TeachingSlot {
   filled: number
   total: number
   complete: boolean
-  status: 'draft' | 'submitted'
+  status: 'draft' | 'submitted' | 'locked'
   submittedAt: string | null
   unlockedAt: string | null
   startAt: string | null
@@ -50,7 +50,7 @@ export interface LessonSession {
   subject: string
   teacherId: string
   updatedAt: string
-  status: 'draft' | 'submitted'
+  status: 'draft' | 'submitted' | 'locked'
   submittedAt: string | null
   unlockedAt: string | null
   records: SessionRecord[]

@@ -330,7 +330,8 @@ router.get('/summary', authenticateToken, (req, res) => {
 
         let status = 'empty';
         if (filled > 0) status = total > 0 && filled >= total ? 'complete' : 'partial';
-        if ((session && session.status === 'submitted') || hasEnded(today, schedule.time)) status = 'locked';
+        if (session && session.status === 'submitted') status = 'submitted';
+        else if ((session && session.status === 'locked') || (!session?.unlocked_at && hasEnded(today, schedule.time))) status = 'missed';
 
         return {
           id: schedule.id,
@@ -347,8 +348,9 @@ router.get('/summary', authenticateToken, (req, res) => {
       teaching = {
         date: today,
         total: slots.length,
-        submitted: slots.filter((slot) => slot.status === 'locked').length,
-        pending: slots.filter((slot) => slot.status !== 'locked').length,
+        submitted: slots.filter((slot) => slot.status === 'submitted').length,
+        missed: slots.filter((slot) => slot.status === 'missed').length,
+        pending: slots.filter((slot) => !['submitted', 'missed'].includes(slot.status)).length,
         missing: slots.filter((slot) => slot.filled === 0).length,
         slots
       };

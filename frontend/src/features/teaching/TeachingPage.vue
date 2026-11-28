@@ -35,30 +35,34 @@
         <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ teachingStore.slots.length }}</p>
       </div>
       <div class="clean-card p-4">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Terkunci</p>
-        <p class="mt-2 text-2xl font-bold text-indigo-600 tabular-nums">{{ submittedCount }}</p>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Terkirim</p>
+        <p class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">{{ submittedCount }}</p>
       </div>
       <div class="clean-card p-4">
         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Belum diisi</p>
         <p class="mt-2 text-2xl font-bold text-amber-700 tabular-nums">{{ emptyCount }}</p>
       </div>
       <div class="clean-card p-4">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Lewat jam</p>
-        <p class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">{{ missingCount }}</p>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Terlewat</p>
+        <p class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">{{ missedCount }}</p>
       </div>
     </div>
-    <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div v-else class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       <div class="clean-card p-4">
         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Jadwal {{ dayLabel }}</p>
         <p class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{{ teachingStore.slots.length }} sesi</p>
       </div>
       <div class="clean-card p-4">
-        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Absensi selesai</p>
-        <p class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">{{ completedCount }} sesi</p>
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Terkirim</p>
+        <p class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">{{ submittedCount }} sesi</p>
       </div>
       <div class="clean-card p-4">
         <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Belum diisi</p>
-        <p class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">{{ pendingCount }} sesi</p>
+        <p class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">{{ emptyCount }} sesi</p>
+      </div>
+      <div class="clean-card p-4">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Terlewat</p>
+        <p class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">{{ missedCount }} sesi</p>
       </div>
     </div>
 
@@ -76,9 +80,9 @@
           <label for="monitor-status" class="block text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1 px-1">Status</label>
           <select id="monitor-status" v-model="statusFilter" class="w-full px-3 py-2 rounded-xl border border-line bg-panel text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-ring">
             <option value="all">Semua status</option>
-            <option value="submitted">Terkunci</option>
+            <option value="submitted">Terkirim</option>
+            <option value="locked">Terlewat</option>
             <option value="empty">Belum diisi</option>
-            <option value="missing">Lewat jam</option>
           </select>
         </div>
         <p class="text-[11px] font-medium text-slate-500 sm:col-span-2 lg:text-right">
@@ -149,33 +153,33 @@
             <p class="mt-0.5 text-[11px] text-slate-500 truncate">{{ slot.teacher }} · {{ slot.room }}</p>
           </div>
           <span
-            class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold"
-            :class="statusBadge(slot).className"
+            class="shrink-0 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold"
+            :class="statusMeta(slot).className"
+            :title="statusMeta(slot).label"
           >
-            {{ statusBadge(slot).label }}
+            <StatusMark :kind="statusMeta(slot).icon" />
+            <span>{{ statusMeta(slot).label }}</span>
           </span>
         </div>
 
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <Button
-            :variant="slot.status === 'submitted' ? 'outline' : 'primary'"
+            :variant="isSessionClosed(slot) ? 'outline' : 'primary'"
             size="sm"
-            :disabled="slot.total === 0 || (isMonitoring ? !slot.sessionId : (!isLocked(slot) && isNotStarted(slot)))"
+            :disabled="slot.total === 0 || isSessionClosed(slot) || (isMonitoring ? !slot.sessionId : isNotStarted(slot))"
             @click="openAttendance(slot)"
           >
-            {{ isMonitoring
-              ? (slot.sessionId ? 'Lihat Absensi' : 'Belum ada absensi')
-              : isLocked(slot) ? 'Lihat Absensi' : isNotStarted(slot) ? 'Belum dimulai' : slot.sessionId ? 'Ubah Absensi' : 'Isi Absensi' }}
+            {{ attendanceButtonLabel(slot) }}
           </Button>
           <Button
             variant="outline"
             size="sm"
-            :disabled="slot.total === 0 || (!isMonitoring && isNotStarted(slot))"
+            :disabled="slot.total === 0 || isSessionClosed(slot) || (!isMonitoring && isNotStarted(slot))"
             @click="openGradebook(slot)"
           >
-            {{ isMonitoring ? 'Lihat Nilai' : isLocked(slot) ? 'Lihat Nilai' : 'Input Nilai' }}
+            {{ isMonitoring ? 'Lihat Nilai' : 'Input Nilai' }}
           </Button>
-          <Button v-if="isAdmin && isLocked(slot)" variant="secondary" size="sm" @click="unlock(slot)">
+          <Button v-if="isAdmin && isSessionClosed(slot)" variant="secondary" size="sm" @click="unlock(slot)">
             Buka Kunci
           </Button>
           <span class="text-[10px] text-slate-500 ml-auto">
@@ -201,9 +205,9 @@
             <tr class="border-b border-line text-[10px] font-bold uppercase tracking-wider text-slate-500">
               <th class="py-2 pr-3">Guru</th>
               <th class="py-2 px-2 text-center">Sesi</th>
-              <th class="py-2 px-2 text-center">Terkunci</th>
+              <th class="py-2 px-2 text-center">Terkirim</th>
               <th class="py-2 px-2 text-center">Belum</th>
-              <th class="py-2 pl-2 text-center">Lewat jam</th>
+              <th class="py-2 pl-2 text-center">Terlewat</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-line">
@@ -222,9 +226,9 @@
             >
               <td class="py-2 pr-3 font-semibold text-slate-800">{{ row.label }}</td>
               <td class="py-2 px-2 text-center tabular-nums text-slate-600">{{ row.total }}</td>
-              <td class="py-2 px-2 text-center tabular-nums font-semibold text-indigo-600">{{ row.submitted }}</td>
+              <td class="py-2 px-2 text-center tabular-nums font-semibold text-emerald-600">{{ row.submitted }}</td>
               <td class="py-2 px-2 text-center tabular-nums font-semibold text-amber-700">{{ row.empty }}</td>
-              <td class="py-2 pl-2 text-center tabular-nums font-semibold text-rose-600">{{ row.missing }}</td>
+              <td class="py-2 pl-2 text-center tabular-nums font-semibold text-rose-600">{{ row.missed }}</td>
             </tr>
           </tbody>
         </table>
@@ -339,7 +343,9 @@
           </Button>
         </div>
         <p v-else-if="activeLocked" class="rounded-xl bg-indigo-50 px-3 py-3 text-[11px] font-medium text-indigo-700">
-          Sesi sudah dikirim{{ activeSubmittedAt ? ` pada ${formatDate(activeSubmittedAt)}` : '' }}.
+          {{ session?.status === 'locked'
+            ? 'Sesi terlewat dan terkunci otomatis. Hubungi admin untuk membuka kunci.'
+            : `Sesi sudah dikirim${activeSubmittedAt ? ` pada ${formatDate(activeSubmittedAt)}` : ''}.` }}
         </p>
       </div>
     </Modal>
@@ -405,6 +411,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, useId, watch } from 'vue'
 import Button from '../../components/ui/Button.vue'
 import Modal from '../../components/ui/Modal.vue'
+import StatusMark from '../../components/ui/StatusMark.vue'
 import { useTeachingStore, type TeachingSlot } from '../../stores/teaching'
 import { useGradeStore } from '../../stores/grade'
 import { useAuthStore } from '../../stores/auth'
@@ -428,73 +435,18 @@ const dayLabel = computed(() => {
   return date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
 })
 
-const completedCount = computed(() => teachingStore.slots.filter((slot) => slot.complete).length)
-const pendingCount = computed(() => teachingStore.slots.filter((slot) => !slot.complete).length)
+const submittedCount = computed(() => teachingStore.slots.filter(isSubmitted).length)
+const missedCount = computed(() => teachingStore.slots.filter(isExpired).length)
+const emptyCount = computed(
+  () => teachingStore.slots.filter((slot) => !isSessionClosed(slot) && (!slot.sessionId || slot.filled === 0)).length
+)
 
-/* ---------------- Waktu & kunci sesi ---------------- */
+/* ---------------- Waktu & status sesi ---------------- */
 const isAdmin = computed(() => authStore.hasAnyRole(['admin']))
 const isMonitoring = computed(() => authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka']))
 const actionMessage = ref('')
 const teacherFilter = ref('all')
-const statusFilter = ref<'all' | 'submitted' | 'empty' | 'missing'>('all')
-
-const teacherKey = (slot: TeachingSlot) => slot.teacherId || slot.teacher
-const teacherOptions = computed(() => {
-  const map = new Map<string, string>()
-  for (const slot of teachingStore.slots) map.set(teacherKey(slot), slot.teacher)
-  return Array.from(map, ([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label, 'id'))
-})
-
-const matchesStatus = (slot: TeachingSlot) => {
-  if (statusFilter.value === 'submitted') return slot.status === 'submitted'
-  if (statusFilter.value === 'missing') return slot.missingInput
-  if (statusFilter.value === 'empty') return !slot.sessionId || slot.filled === 0
-  return true
-}
-
-const visibleSlots = computed(() =>
-  teachingStore.slots.filter(
-    (slot) =>
-      (teacherFilter.value === 'all' || teacherKey(slot) === teacherFilter.value) &&
-      matchesStatus(slot)
-  )
-)
-
-const submittedCount = computed(() => teachingStore.slots.filter((slot) => slot.status === 'submitted').length)
-const emptyCount = computed(() => teachingStore.slots.filter((slot) => !slot.sessionId || slot.filled === 0).length)
-const missingCount = computed(() => teachingStore.slots.filter((slot) => slot.missingInput).length)
-
-const teacherSummary = computed(() => {
-  const map = new Map<string, { key: string; label: string; total: number; submitted: number; empty: number; missing: number }>()
-  for (const slot of teachingStore.slots) {
-    const key = teacherKey(slot)
-    const row = map.get(key) ?? { key, label: slot.teacher, total: 0, submitted: 0, empty: 0, missing: 0 }
-    row.total += 1
-    if (slot.status === 'submitted') row.submitted += 1
-    if (!slot.sessionId || slot.filled === 0) row.empty += 1
-    if (slot.missingInput) row.missing += 1
-    map.set(key, row)
-  }
-  return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'id'))
-})
-
-const statusBadge = (slot: TeachingSlot) => {
-  if (slot.status === 'submitted') {
-    return slot.filled === 0
-      ? { label: 'Terkunci · belum diisi', className: 'bg-rose-50 text-rose-700 border border-rose-200' }
-      : { label: 'Terkunci', className: 'bg-indigo-50 text-indigo-700 border border-indigo-100' }
-  }
-  if (slot.unlockedAt) {
-    return { label: `Dibuka admin · ${slot.filled}/${slot.total}`, className: 'bg-amber-50 text-amber-700 border border-amber-200' }
-  }
-  if (slot.complete) {
-    return { label: 'Absensi lengkap', className: 'bg-emerald-50 text-emerald-700 border border-emerald-100' }
-  }
-  if (slot.sessionId) {
-    return { label: `Tersimpan ${slot.filled}/${slot.total}`, className: 'bg-amber-50 text-amber-700 border border-amber-100' }
-  }
-  return { label: 'Belum diisi', className: 'bg-slate-100 text-slate-500' }
-}
+const statusFilter = ref<'all' | 'submitted' | 'locked' | 'empty'>('all')
 
 const now = ref(Date.now())
 const timer = setInterval(() => {
@@ -507,13 +459,90 @@ onUnmounted(() => clearInterval(timer))
 const startMs = (slot: TeachingSlot) => (slot.startAt ? new Date(slot.startAt).getTime() : 0)
 const endMs = (slot: TeachingSlot) => (slot.endAt ? new Date(slot.endAt).getTime() : 0)
 const liveSlot = (slot: TeachingSlot) => teachingStore.slots.find((item) => item.id === slot.id) || slot
-const isLocked = (slot: TeachingSlot) => liveSlot(slot).status === 'submitted'
+const isSubmitted = (slot: TeachingSlot) => liveSlot(slot).status === 'submitted'
+// Terlewat: status 'locked' dari server, atau jam selesai sudah lewat
+// sebelum polling berikutnya sempat memperbarui data.
+const isExpired = (slot: TeachingSlot) => {
+  const live = liveSlot(slot)
+  if (live.status === 'locked') return true
+  if (live.status === 'submitted') return false
+  if (live.unlockedAt) return false
+  return !!live.endAt && now.value > endMs(live)
+}
+const isSessionClosed = (slot: TeachingSlot) => isSubmitted(slot) || isExpired(slot)
 const isNotStarted = (slot: TeachingSlot) => !!slot.startAt && now.value < startMs(slot)
 
-const missedSlots = computed(() => teachingStore.slots.filter((slot) => slot.missingInput))
+const teacherKey = (slot: TeachingSlot) => slot.teacherId || slot.teacher
+const teacherOptions = computed(() => {
+  const map = new Map<string, string>()
+  for (const slot of teachingStore.slots) map.set(teacherKey(slot), slot.teacher)
+  return Array.from(map, ([id, label]) => ({ id, label })).sort((a, b) => a.label.localeCompare(b.label, 'id'))
+})
+
+const matchesStatus = (slot: TeachingSlot) => {
+  if (statusFilter.value === 'submitted') return isSubmitted(slot)
+  if (statusFilter.value === 'locked') return isExpired(slot)
+  if (statusFilter.value === 'empty') return !isSessionClosed(slot) && (!slot.sessionId || slot.filled === 0)
+  return true
+}
+
+const visibleSlots = computed(() =>
+  teachingStore.slots.filter(
+    (slot) =>
+      (teacherFilter.value === 'all' || teacherKey(slot) === teacherFilter.value) &&
+      matchesStatus(slot)
+  )
+)
+
+const teacherSummary = computed(() => {
+  const map = new Map<string, { key: string; label: string; total: number; submitted: number; empty: number; missed: number }>()
+  for (const slot of teachingStore.slots) {
+    const key = teacherKey(slot)
+    const row = map.get(key) ?? { key, label: slot.teacher, total: 0, submitted: 0, empty: 0, missed: 0 }
+    row.total += 1
+    if (isSubmitted(slot)) row.submitted += 1
+    if (!isSessionClosed(slot) && (!slot.sessionId || slot.filled === 0)) row.empty += 1
+    if (isExpired(slot)) row.missed += 1
+    map.set(key, row)
+  }
+  return Array.from(map.values()).sort((a, b) => a.label.localeCompare(b.label, 'id'))
+})
+
+const statusMeta = (slot: TeachingSlot) => {
+  const live = liveSlot(slot)
+  if (live.status === 'submitted') {
+    return { icon: 'check' as const, label: 'Terkirim', className: 'bg-emerald-50 text-emerald-700 border border-emerald-200' }
+  }
+  if (isExpired(slot)) {
+    return {
+      icon: 'cross' as const,
+      label: live.filled > 0 ? `Terlewat · ${live.filled}/${live.total}` : 'Terlewat',
+      className: 'bg-rose-50 text-rose-700 border border-rose-200'
+    }
+  }
+  if (live.unlockedAt) {
+    return { icon: 'clock' as const, label: `Dibuka admin · ${live.filled}/${live.total}`, className: 'bg-amber-50 text-amber-700 border border-amber-200' }
+  }
+  if (live.complete) {
+    return { icon: 'clock' as const, label: 'Absensi lengkap', className: 'bg-emerald-50 text-emerald-700 border border-emerald-100' }
+  }
+  if (live.sessionId) {
+    return { icon: 'clock' as const, label: `Tersimpan ${live.filled}/${live.total}`, className: 'bg-amber-50 text-amber-700 border border-amber-100' }
+  }
+  return { icon: 'clock' as const, label: 'Belum diisi', className: 'bg-slate-100 text-slate-500' }
+}
+
+const attendanceButtonLabel = (slot: TeachingSlot) => {
+  if (isSessionClosed(slot)) return isSubmitted(slot) ? 'Sudah dikirim' : 'Terlewat'
+  if (isNotStarted(slot)) return 'Belum dimulai'
+  if (isMonitoring.value) return slot.sessionId ? 'Lihat Absensi' : 'Belum ada absensi'
+  return slot.sessionId ? 'Ubah Absensi' : 'Isi Absensi'
+}
+
+const missedSlots = computed(() => teachingStore.slots.filter(isExpired))
 const endingSoon = computed(() =>
   teachingStore.slots
-    .filter((slot) => slot.endAt && !isLocked(slot) && now.value >= startMs(slot) && now.value < endMs(slot))
+    .filter((slot) => slot.endAt && !isSessionClosed(slot) && now.value >= startMs(slot) && now.value < endMs(slot))
     .map((slot) => ({ slot, minutes: Math.max(1, Math.ceil((endMs(slot) - now.value) / 60000)) }))
     .filter((item) => item.minutes <= 30)
     .sort((a, b) => a.minutes - b.minutes)
@@ -539,11 +568,16 @@ const attendanceError = ref('')
 const attendanceSaved = computed(() =>
   Object.values(attendanceForm).filter((status) => status === 'hadir').length
 )
-const activeLocked = computed(() => (activeSlot.value ? isLocked(activeSlot.value) : false) || session.value?.status === 'submitted')
+const activeLocked = computed(() => {
+  if (session.value?.status === 'submitted' || session.value?.status === 'locked') return true
+  return activeSlot.value ? isSessionClosed(activeSlot.value) : false
+})
 const isReadOnlyMonitoring = computed(() => isMonitoring.value && !isAdmin.value)
 const activeSubmittedAt = computed(() => (activeSlot.value ? liveSlot(activeSlot.value).submittedAt : null))
 
 const openAttendance = async (slot: TeachingSlot) => {
+  // Sesi terkunci tidak boleh dibuka sama sekali; admin harus Buka Kunci dulu.
+  if (isSessionClosed(slot)) return
   activeSlot.value = slot
   attendanceError.value = ''
   attendanceOpen.value = true
@@ -611,10 +645,16 @@ const submitAttendance = async () => {
 }
 
 const unlock = async (slot: TeachingSlot) => {
-  if (!slot.sessionId) return
   const label = `${slot.subject} (${slot.class}) — ${slot.teacher}`
   if (!window.confirm(`Buka kunci sesi ${label}? Guru dapat mengubah absensi dan nilai lagi.`)) return
-  if (!(await teachingStore.unlockSession(slot.sessionId))) return
+  if (!slot.sessionId) {
+    // Sesi terlewat yang belum pernah dibuat: buat sesi lampau yang langsung
+    // terbuka. Hanya admin yang diizinkan oleh backend.
+    const created = await teachingStore.openSession(slot.id, selectedDate.value)
+    if (!created) return
+  } else if (!(await teachingStore.unlockSession(slot.sessionId))) {
+    return
+  }
   actionMessage.value = `Sesi ${label} dibuka kembali.`
   await load()
 }
@@ -638,6 +678,7 @@ const canWriteActiveGradebook = computed(
 )
 
 const openGradebook = async (slot: TeachingSlot) => {
+  if (isSessionClosed(slot)) return
   activeSlot.value = slot
   session.value = null
   gradeClass.value = slot.class

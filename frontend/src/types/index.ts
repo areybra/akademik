@@ -192,6 +192,7 @@ export interface DashboardSummary {
     date: string
     total: number
     submitted: number
+    missed: number
     pending: number
     missing: number
     slots: Array<{
@@ -202,7 +203,7 @@ export interface DashboardSummary {
       room: string
       filled: number
       total: number
-      status: 'locked' | 'complete' | 'partial' | 'empty'
+      status: 'submitted' | 'missed' | 'complete' | 'partial' | 'empty'
     }>
   } | null
 }

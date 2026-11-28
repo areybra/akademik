@@ -4,6 +4,8 @@ const db = require('../database');
 const authenticateToken = require('../middleware/auth');
 const authorizeRoles = require('../middleware/roleCheck');
 const { gradeScope, canWriteGrade } = require('../scope');
+const { dayName, windowOf } = require('../lib/lessonTime');
+const { notifyGrade } = require('../lib/notify');
 
 function mapGrade(g) {
   return {
@@ -79,14 +81,32 @@ const validateGrade = (g) => {
   return null;
 };
 
-// Nilai ikut terkunci bila sesi mengajar kelas/mapel/tanggal itu sudah dikirim.
-const LOCKED_MESSAGE = 'Nilai sesi ini sudah dikirim dan dikunci';
-const lockedSession = (studentId, subject, date) =>
-  !!db.prepare(`
-    SELECT 1 FROM lesson_sessions ls
+// Nilai ikut terkunci bila sesi sudah dikirim, terlewat, atau jam jadwalnya
+// sudah selesai tanpa sesi yang dibuka admin.
+const LOCKED_MESSAGE = 'Nilai sesi ini sudah dikirim atau terlewat dan dikunci';
+const lockedSession = (studentId, subject, date) => {
+  const row = db.prepare(`
+    SELECT ls.status, ls.unlocked_at FROM lesson_sessions ls
     JOIN students s ON s.class = ls.class
-    WHERE s.id = ? AND ls.subject = ? AND ls.date = ? AND ls.status = 'submitted'
+    WHERE s.id = ? AND ls.subject = ? AND ls.date = ?
   `).get(studentId, subject, date);
+
+  if (row) {
+    if (row.status === 'submitted' || row.status === 'locked') return true;
+    if (row.status === 'draft' && row.unlocked_at) return false;
+  }
+
+  // Belum ada baris sesi: kunci berdasarkan jam selesai jadwal.
+  const student = db.prepare('SELECT class FROM students WHERE id = ?').get(studentId);
+  if (!student) return false;
+  const schedules = db.prepare(
+    'SELECT time FROM schedules WHERE class = ? AND subject = ? AND day = ?'
+  ).all(student.class, subject, dayName(date));
+  return schedules.some((schedule) => {
+    const window = windowOf(date, schedule.time);
+    return !!window && Date.now() > new Date(window.endAt).getTime();
+  });
+};
 
 // POST /api/grades/bulk — simpan nilai satu kelas/mapel sekaligus
 router.post('/bulk', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
@@ -129,6 +149,13 @@ router.post('/bulk', authenticateToken, authorizeRoles('admin', 'kepala_sekolah'
 
   try {
     saveAll(grades);
+    for (const grade of grades) {
+      try {
+        notifyGrade(grade);
+      } catch (error) {
+        console.error('Gagal membuat notifikasi nilai:', error.message);
+      }
+    }
     res.status(201).json({ message: 'Nilai berhasil disimpan', total: grades.length });
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -158,6 +185,11 @@ router.post('/', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'w
   `).run(id, grade.studentId, grade.studentName, grade.subject, Number(grade.score), grade.date, req.user.id);
 
   const newGrade = mapGrade(db.prepare('SELECT * FROM grades WHERE id = ?').get(id));
+  try {
+    notifyGrade(grade);
+  } catch (error) {
+    console.error('Gagal membuat notifikasi nilai:', error.message);
+  }
   res.status(201).json(newGrade);
 });
 

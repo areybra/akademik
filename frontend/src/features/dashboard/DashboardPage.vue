@@ -81,7 +81,8 @@
           <h2 class="text-sm font-bold text-slate-900">Sesi Mengajar Hari Ini</h2>
           <p class="mt-0.5 text-[11px] text-slate-500">
             {{ summary?.teaching?.total ?? 0 }} sesi ·
-            {{ summary?.teaching?.pending ?? 0 }} belum dikirim ·
+            {{ summary?.teaching?.submitted ?? 0 }} terkirim ·
+            {{ summary?.teaching?.missed ?? 0 }} terlewat ·
             {{ summary?.teaching?.missing ?? 0 }} tanpa input
           </p>
         </div>
@@ -97,7 +98,8 @@
             <p class="truncate text-xs font-bold text-slate-800">{{ slot.subject }}</p>
             <p class="text-[10px] text-slate-500">{{ slot.class }} · {{ slot.room }}</p>
           </div>
-          <span class="rounded-full px-2.5 py-1 text-[10px] font-bold" :class="teachingStatus(slot.status).class">
+          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold" :class="teachingStatus(slot.status).class">
+            <StatusMark :kind="teachingStatus(slot.status).icon" />
             {{ teachingStatus(slot.status).label }}
           </span>
         </li>
@@ -292,6 +294,7 @@ import { useDashboardStore } from '../../stores/dashboard'
 import { useAuthStore } from '../../stores/auth'
 import PersonalPortal from '../portal/PersonalPortal.vue'
 import ChartCard from '../../components/charts/ChartCard.vue'
+import StatusMark from '../../components/ui/StatusMark.vue'
 import LineChart from '../../components/charts/LineChart.vue'
 import BarChart from '../../components/charts/BarChart.vue'
 import HorizontalBarChart from '../../components/charts/HorizontalBarChart.vue'
@@ -326,11 +329,12 @@ const showBilling = computed(() => ['admin', 'tu'].includes(audience.value))
 const showSupervision = computed(() => ['admin', 'supervisor'].includes(audience.value))
 
 const teachingStatus = (status: string) => ({
-  locked: { label: 'Terkunci', class: 'bg-indigo-50 text-indigo-700 border border-indigo-100' },
-  complete: { label: 'Lengkap', class: 'bg-emerald-50 text-emerald-700 border border-emerald-100' },
-  partial: { label: 'Sebagian', class: 'bg-amber-50 text-amber-700 border border-amber-100' },
-  empty: { label: 'Belum diisi', class: 'bg-slate-100 text-slate-500' }
-}[status] ?? { label: status, class: 'bg-slate-100 text-slate-500' })
+  submitted: { label: 'Terkirim', class: 'bg-emerald-50 text-emerald-700 border border-emerald-100', icon: 'check' as const },
+  missed: { label: 'Terlewat', class: 'bg-rose-50 text-rose-700 border border-rose-200', icon: 'cross' as const },
+  complete: { label: 'Lengkap', class: 'bg-emerald-50 text-emerald-700 border border-emerald-100', icon: 'clock' as const },
+  partial: { label: 'Sebagian', class: 'bg-amber-50 text-amber-700 border border-amber-100', icon: 'clock' as const },
+  empty: { label: 'Belum diisi', class: 'bg-slate-100 text-slate-500', icon: 'clock' as const }
+}[status] ?? { label: status, class: 'bg-slate-100 text-slate-500', icon: 'clock' as const })
 
 const refresh = () => dashboardStore.fetchSummary()
 
@@ -544,7 +548,7 @@ const stats = computed(() => {
       {
         label: 'Sesi Hari Ini',
         value: formatNumber(data.teaching?.total ?? 0),
-        hint: `${data.teaching?.submitted ?? 0} sudah ditutup`,
+        hint: `${data.teaching?.submitted ?? 0} terkirim · ${data.teaching?.missed ?? 0} terlewat`,
         icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
         iconBg: 'bg-indigo-50',
         iconClass: 'text-indigo-600',

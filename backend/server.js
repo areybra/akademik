@@ -46,6 +46,7 @@ const relationRoutes = require('./routes/relations');
 const dashboardRoutes = require('./routes/dashboard');
 const portalRoutes = require('./routes/portal');
 const teachingRoutes = require('./routes/teaching');
+const notificationRoutes = require('./routes/notifications');
 const userRoutes = require('./routes/users');  // <-- baru
 
 // Mounting Routes
@@ -64,6 +65,7 @@ app.use('/api/users', userRoutes);     // <-- baru, setelah relations
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/portal', portalRoutes);
 app.use('/api/teaching', teachingRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Endpoint dasar (Home)
 app.get('/', (req, res) => {

@@ -4,6 +4,7 @@ const db = require('../database');
 const authenticateToken = require('../middleware/auth');
 const authorizeRoles = require('../middleware/roleCheck');
 const { attendanceScope, canWriteDailyAttendance } = require('../scope');
+const { notifyAttendanceAlfa } = require('../lib/notify');
 
 function mapAttendance(a) {
   return {
@@ -128,6 +129,14 @@ router.post('/', authenticateToken, authorizeRoles('admin', 'kepala_tu', 'staff_
 
   try {
     saveAll(normalized);
+    // Hanya alfa yang perlu diberitahukan ke wali kelas dan orang tua.
+    for (const a of normalized.filter((row) => row.status === 'alfa')) {
+      try {
+        notifyAttendanceAlfa({ studentId: a.studentId, date: a.date });
+      } catch (error) {
+        console.error('Gagal membuat notifikasi alfa:', error.message);
+      }
+    }
     res.status(201).json({ message: 'Absensi berhasil disimpan', total: normalized.length });
   } catch (err) {
     res.status(500).json({ message: err.message });

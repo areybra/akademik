@@ -4,6 +4,7 @@ const db = require('../database');
 const authenticateToken = require('../middleware/auth');
 const authorizeRoles = require('../middleware/roleCheck');
 const { billingScope, isChildOf, getRoles } = require('../scope');
+const { notifyBillCreated, notifyBillProof, notifyBillStatus } = require('../lib/notify');
 
 // GET /api/bills
 router.get('/', authenticateToken, (req, res) => {
@@ -76,6 +77,11 @@ router.post('/', authenticateToken, authorizeRoles('admin', 'kepala_tu', 'staff_
     );
 
     const bill = db.prepare('SELECT * FROM bills WHERE id = ?').get(id);
+    try {
+        notifyBillCreated(bill);
+    } catch (error) {
+        console.error('Gagal membuat notifikasi tagihan:', error.message);
+    }
     res.status(201).json(bill);
 });
 
@@ -112,6 +118,15 @@ router.put('/:id', authenticateToken, authorizeRoles('admin', 'kepala_tu', 'staf
     }
 
     const updatedBill = db.prepare('SELECT * FROM bills WHERE id = ?').get(id);
+    try {
+        if (updatedBill.status === 'pending_verification' && existing.status !== 'pending_verification') {
+            notifyBillProof(updatedBill);
+        } else if (updatedBill.status !== existing.status) {
+            notifyBillStatus(updatedBill, updatedBill.status);
+        }
+    } catch (error) {
+        console.error('Gagal membuat notifikasi tagihan:', error.message);
+    }
     res.json(updatedBill);
 });
 

@@ -1,5 +1,6 @@
 const Database = require('better-sqlite3');
 const path = require('path');
+const { windowOf } = require('./lib/lessonTime');
 
 const db = new Database(path.join(__dirname, 'school.db'));
 
@@ -150,6 +151,18 @@ db.exec(`
     tahun TEXT,
     deskripsi TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    link TEXT,
+    dedupe_key TEXT,
+    read_at TEXT,
+    created_at TEXT NOT NULL
+  );
 `);
 
 // Kolom class dipakai untuk scoping wali kelas.
@@ -192,6 +205,29 @@ if (!sessionColumns.includes('submitted_at')) {
 // Sesi yang dibuka paksa oleh admin tidak boleh dikunci ulang oleh auto-lock.
 if (!sessionColumns.includes('unlocked_at')) {
   db.exec('ALTER TABLE lesson_sessions ADD COLUMN unlocked_at TEXT');
+}
+
+// Data lama: auto-lock versi sebelumnya menulis status 'submitted' dengan
+// submitted_at sama persis dengan jam selesai jadwal. Pindahkan ke 'locked'
+// agar UI menandainya terlewat (silang), bukan terkirim (centang).
+const legacyAutoLocked = db.prepare(`
+  SELECT id, schedule_id, date, submitted_at FROM lesson_sessions
+  WHERE status = 'submitted' AND submitted_at IS NOT NULL
+`).all();
+if (legacyAutoLocked.length > 0) {
+  const findSchedule = db.prepare('SELECT time FROM schedules WHERE id = ?');
+  const markLocked = db.prepare(
+    "UPDATE lesson_sessions SET status = 'locked', submitted_at = NULL WHERE id = ? AND status = 'submitted'"
+  );
+  for (const row of legacyAutoLocked) {
+    const schedule = findSchedule.get(row.schedule_id);
+    if (!schedule) continue;
+    const window = windowOf(row.date, schedule.time);
+    if (!window) continue;
+    if (Math.abs(new Date(row.submitted_at).getTime() - new Date(window.endAt).getTime()) <= 1000) {
+      markLocked.run(row.id);
+    }
+  }
 }
 
 const gradeColumns = db.prepare('PRAGMA table_info(grades)').all().map((c) => c.name);
@@ -370,6 +406,9 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_grades_student ON grades (student_id);
   CREATE INDEX IF NOT EXISTS idx_lesson_sessions_date ON lesson_sessions (date);
   CREATE INDEX IF NOT EXISTS idx_lesson_sessions_teacher ON lesson_sessions (teacher_id);
+  CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications (user_id, created_at DESC);
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_notifications_dedupe
+    ON notifications(user_id, dedupe_key) WHERE dedupe_key IS NOT NULL;
 `);
 
 // Migrasi kolom baru untuk tabel students (nisn, foto, alamat)
