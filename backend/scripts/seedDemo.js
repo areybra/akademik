@@ -20,10 +20,9 @@ const daysAgo = (n) => {
 const users = [
   { email: 'admin@example.com', password: 'Password123', name: 'Administrator', role: 'admin' },
   { email: 'guru@smk.id', password: 'guru123', name: 'Budi Santoso, S.Kom.', role: 'guru', teacher_id: 'teacher-001' },
-  { email: 'siswa@smk.id', password: 'siswa123', name: 'Ahmad Fauzi', role: 'siswa', student_id: 'std-001' },
   { email: 'ortu@smk.id', password: 'ortu123', name: 'Siti Aminah', role: 'orang_tua' },
-  { id: 'user-kepsek', email: 'kepsek@smk.id', password: 'Password123', name: 'Kepala Sekolah', role: 'kepala_sekolah' },
-  { id: 'user-waka', email: 'waka@smk.id', password: 'Password123', name: 'Wakil Kepala Sekolah', role: 'waka' },
+  { id: 'user-kepsek', email: 'kepsek@smk.id', password: 'Password123', name: 'Kepala Sekolah', role: 'supervisor' },
+  { id: 'user-waka', email: 'waka@smk.id', password: 'Password123', name: 'Wakil Kepala Sekolah', role: 'supervisor' },
   { id: 'user-wali1', email: 'wali1@smk.id', password: 'Password123', name: 'Rina Marlina, S.Pd.', role: 'wali_kelas', class: 'X RPL 1', roles: ['wali_kelas', 'guru_mapel'], teacher_id: 'teacher-002' },
   { id: 'user-guru1', email: 'guru1@smk.id', password: 'Password123', name: 'Agus Setiawan, M.Pd.', role: 'guru_mapel', teacher_id: 'teacher-003' },
   { id: 'user-guru2', email: 'guru2@smk.id', password: 'Password123', name: 'Nurul Hidayah, S.Pd.', role: 'guru_mapel', roles: ['guru_mapel'], teacher_id: 'teacher-004' },
@@ -84,12 +83,32 @@ const attendanceStatuses = ['hadir', 'hadir', 'hadir', 'hadir', 'izin', 'hadir',
 
 function seedUsers() {
   const find = db.prepare('SELECT id FROM users WHERE email = ?');
+  const findByTeacher = db.prepare('SELECT id FROM users WHERE teacher_id = ?');
   const insert = db.prepare(
     'INSERT OR IGNORE INTO users (id, name, email, password, role, class, roles, student_id, teacher_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+  );
+  const adopt = db.prepare(
+    'UPDATE users SET name = ?, email = ?, password = ?, role = ?, class = ?, roles = ? WHERE id = ?'
   );
   let added = 0;
   for (const u of users) {
     if (find.get(u.email)) continue;
+    // teacher_id unik: akun guru dari seed lain (mis. rina@/agus@) bisa sudah
+    // memegang teacher_id yang sama. Pakai ulang akun itu agar login demo tetap ada.
+    const taken = u.teacher_id ? findByTeacher.get(u.teacher_id) : null;
+    if (taken) {
+      adopt.run(
+        u.name,
+        u.email,
+        bcrypt.hashSync(u.password, 10),
+        u.role,
+        u.class || null,
+        JSON.stringify(u.roles || [u.role]),
+        taken.id
+      );
+      added += 1;
+      continue;
+    }
     added += insert.run(
       u.id || uuid(),
       u.name,
@@ -375,7 +394,6 @@ console.log('Demo seed complete. Inserted rows:', added);
 console.log('Logins:');
 console.log('  admin@example.com / Password123');
 console.log('  guru@smk.id / guru123');
-console.log('  siswa@smk.id / siswa123');
 console.log('  ortu@smk.id / ortu123');
 console.log('  kepsek@smk.id / Password123');
 console.log('  waka@smk.id / Password123');

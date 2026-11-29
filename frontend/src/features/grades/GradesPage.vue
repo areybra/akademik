@@ -231,16 +231,20 @@ import Button from '../../components/ui/Button.vue'
 import Modal from '../../components/ui/Modal.vue'
 import Input from '../../components/ui/Input.vue'
 import { useExport } from '../../composables/useExport'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const authStore = useAuthStore()
 const gradeStore = useGradeStore()
 const uid = useId()
 const studentStore = useStudentStore()
 const portalStore = usePortalStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const { exportToCsv } = useExport()
 
-const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua', 'siswa']))
-const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru']))
+const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua']))
+const canEdit = computed(() => authStore.hasAnyRole(['admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'guru']))
 const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['kepala_tu', 'staff_tu']))
 
 /* ---------------- Mode personal ---------------- */
@@ -350,11 +354,11 @@ const closeModal = () => {
 
 const saveGrade = async () => {
   if (!formData.studentId) {
-    alert('Pilih siswa terlebih dahulu')
+    toastStore.warning('Pilih siswa terlebih dahulu.')
     return
   }
   if (!formData.subject.trim()) {
-    alert('Isi mata pelajaran')
+    toastStore.warning('Isi mata pelajaran.')
     return
   }
 
@@ -366,13 +370,19 @@ const saveGrade = async () => {
   }
 
   if (success) closeModal()
-  else alert(`Gagal menyimpan nilai: ${gradeStore.error}`)
+  else toastStore.error(`Gagal menyimpan nilai: ${gradeStore.error}`)
 }
 
 const deleteGrade = async (id: string) => {
-  if (!confirm('Apakah Anda yakin ingin menghapus data nilai ini?')) return
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus nilai',
+    message: 'Apakah Anda yakin ingin menghapus data nilai ini?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (!confirmed) return
   const success = await gradeStore.deleteGrade(id)
-  if (!success) alert(`Gagal menghapus nilai: ${gradeStore.error}`)
+  if (!success) toastStore.error(`Gagal menghapus nilai: ${gradeStore.error}`)
 }
 
 const exportGrades = () => {

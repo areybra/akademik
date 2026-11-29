@@ -93,10 +93,12 @@ import { onMounted, reactive, ref, useId } from 'vue'
 import Button from '../../components/ui/Button.vue'
 import { useRelationStore } from '../../stores/relation'
 import { useStudentStore } from '../../stores/student'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const uid = useId()
 const relationStore = useRelationStore()
 const studentStore = useStudentStore()
+const confirmStore = useConfirmStore()
 
 const form = reactive({ parentEmail: '', studentId: '' })
 const message = ref('')
@@ -125,7 +127,13 @@ const submit = async () => {
 
 const remove = async (parentId: string, studentId: string) => {
   message.value = ''
-  if (!confirm('Hapus relasi orang tua–siswa ini?')) return
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus relasi',
+    message: 'Hapus relasi orang tua–siswa ini?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (!confirmed) return
   const success = await relationStore.removeParentRelation(parentId, studentId)
   if (!success) {
     messageType.value = 'error'

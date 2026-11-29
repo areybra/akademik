@@ -109,11 +109,13 @@ import Button from '../../components/ui/Button.vue'
 import { useRelationStore, type TeacherAssignment } from '../../stores/relation'
 import { useScheduleStore } from '../../stores/schedule'
 import { useStudentStore } from '../../stores/student'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const uid = useId()
 const relationStore = useRelationStore()
 const scheduleStore = useScheduleStore()
 const studentStore = useStudentStore()
+const confirmStore = useConfirmStore()
 
 const form = reactive({ teacherEmail: '', subject: '', class: '' })
 const message = ref('')
@@ -180,9 +182,11 @@ const move = async (assignment: TeacherAssignment, teacherEmail: string) => {
   message.value = ''
   if (teacherEmail === assignment.teacher_email) return
   const target = relationStore.teacherDirectory.find((row) => row.account_email?.toLowerCase() === teacherEmail.toLowerCase())
-  const ok = confirm(
-    `Pindahkan ${assignment.subject} di ${assignment.class} ke ${target?.account_name || teacherEmail}? Seluruh jadwal mapel ini ikut pindah, nilai siswa tidak berubah.`
-  )
+  const ok = await confirmStore.ask({
+    title: 'Pindahkan penugasan',
+    message: `Pindahkan ${assignment.subject} di ${assignment.class} ke ${target?.account_name || teacherEmail}? Seluruh jadwal mapel ini ikut pindah, nilai siswa tidak berubah.`,
+    confirmText: 'Pindahkan'
+  })
   if (!ok) {
     await relationStore.fetchAssignments()
     return
@@ -202,11 +206,21 @@ const move = async (assignment: TeacherAssignment, teacherEmail: string) => {
 const remove = async (assignment: TeacherAssignment) => {
   message.value = ''
   const label = `${assignment.subject} di ${assignment.class}`
-  if (!confirm(`Hapus penugasan ${label}?`)) return
+  if (!(await confirmStore.ask({
+    title: 'Hapus penugasan',
+    message: `Hapus penugasan ${label}?`,
+    confirmText: 'Hapus',
+    danger: true
+  }))) return
 
   let success = await relationStore.removeAssignment(assignment.id)
   if (!success && /jadwal/i.test(relationStore.error || '')) {
-    const force = confirm(`${relationStore.error}\n\nHapus penugasan ini beserta seluruh jadwalnya?`)
+    const force = await confirmStore.ask({
+      title: 'Hapus beserta jadwal',
+      message: `${relationStore.error}\n\nHapus penugasan ini beserta seluruh jadwalnya?`,
+      confirmText: 'Hapus semua',
+      danger: true
+    })
     if (force) success = await relationStore.removeAssignment(assignment.id, true)
   }
 

@@ -68,10 +68,10 @@ router.get('/summary', authenticateToken, (req, res) => {
     const user = req.user;
     const roles = getRoles(user);
     const fullAccess = hasFullAccess(user);
-    const personal = roles.includes('siswa') || roles.includes('orang_tua');
+    const personal = roles.includes('orang_tua');
     let audience = 'teacher';
     if (roles.includes('admin')) audience = 'admin';
-    else if (roles.includes('kepala_sekolah') || roles.includes('waka')) audience = 'supervisor';
+    else if (roles.includes('supervisor')) audience = 'supervisor';
     else if (roles.includes('kepala_tu') || roles.includes('staff_tu')) audience = 'tu';
     else if (personal) audience = 'personal';
 

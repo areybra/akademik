@@ -17,7 +17,7 @@ import AccountsPage from '../features/accounts/AccountsPage.vue'
 import TeachingPage from '../features/teaching/TeachingPage.vue'
 import ProfilePage from '../features/profile/ProfilePage.vue'
 
-const ALL_ROLES: UserRole[] = ['admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'kepala_tu', 'staff_tu', 'guru', 'siswa', 'orang_tua']
+const ALL_ROLES: UserRole[] = ['admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'kepala_tu', 'staff_tu', 'guru', 'orang_tua']
 
 const routes: RouteRecordRaw[] = [
   {
@@ -37,17 +37,17 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/classes',
     component: ClassesPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas'] }
   },
   {
     path: '/students',
     component: StudentsPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas'] }
   },
   {
     path: '/teachers',
     component: TeachersPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu'] }
   },
   {
     path: '/schedule',
@@ -57,37 +57,37 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/teaching',
     component: TeachingPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'guru_mapel', 'wali_kelas'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'guru', 'guru_mapel', 'wali_kelas'] }
   },
   {
     path: '/profile',
     component: ProfilePage,
-    meta: { requiresAuth: true, roles: ['siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['orang_tua'] }
   },
   {
     path: '/attendance',
     component: AttendancePage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'orang_tua'] }
   },
   {
     path: '/grades',
     component: GradesPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'orang_tua'] }
   },
   {
     path: '/billing',
     component: BillingPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas', 'siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas', 'orang_tua'] }
   },
   {
     path: '/ekskul',
     component: EkskulPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'wali_kelas', 'siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'guru', 'wali_kelas', 'orang_tua'] }
   },
   {
     path: '/prestasi',
     component: PrestasiPage,
-    meta: { requiresAuth: true, roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'wali_kelas', 'siswa', 'orang_tua'] }
+    meta: { requiresAuth: true, roles: ['admin', 'supervisor', 'guru', 'wali_kelas', 'orang_tua'] }
   },
   {
     path: '/settings',

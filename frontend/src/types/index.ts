@@ -1,13 +1,11 @@
 export type UserRole =
   | 'admin'
-  | 'kepala_sekolah'
-  | 'waka'
+  | 'supervisor'
   | 'guru_mapel'
   | 'wali_kelas'
   | 'kepala_tu'
   | 'staff_tu'
   | 'guru'
-  | 'siswa'
   | 'orang_tua'
 
 export interface User {

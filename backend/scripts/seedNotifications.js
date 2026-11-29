@@ -145,32 +145,6 @@ const rows = [
     link: '/teaching', minutesAgo: 3 * 24 * 60, read: true
   },
 
-  // ---------- Siswa: Ahmad Fauzi ----------
-  {
-    id: 'notif-seed-siswa-1', userId: 'user-siswa', type: 'grade-new',
-    title: 'Nilai baru',
-    message: `Nilai Informatika Ahmad Fauzi: 88 (${today}).`,
-    link: '/grades', minutesAgo: 30, read: false
-  },
-  {
-    id: 'notif-seed-siswa-2', userId: 'user-siswa', type: 'grade-new',
-    title: 'Nilai baru',
-    message: `Nilai Matematika Ahmad Fauzi: 76 (${threeDaysAgo}).`,
-    link: '/grades', minutesAgo: 3 * 24 * 60, read: true
-  },
-  {
-    id: 'notif-seed-siswa-3', userId: 'user-siswa', type: 'bill-new',
-    title: 'Tagihan baru',
-    message: 'Tagihan SPP Desember sebesar Rp 350.000 untuk Ahmad Fauzi.',
-    link: '/billing', minutesAgo: 2 * 60, read: false
-  },
-  {
-    id: 'notif-seed-siswa-4', userId: 'user-siswa', type: 'bill-paid',
-    title: 'Pembayaran diterima',
-    message: 'Tagihan SPP November sebesar Rp 350.000 untuk Ahmad Fauzi diterima.',
-    link: '/billing', minutesAgo: 5 * 24 * 60, read: true
-  },
-
   // ---------- Orang tua Siti Aminah: Ahmad Fauzi & Bella ----------
   {
     id: 'notif-seed-ortu-1', userId: 'user-ortu', type: 'attendance-alfa',

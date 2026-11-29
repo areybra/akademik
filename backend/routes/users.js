@@ -8,14 +8,12 @@ const { canTeachSubject } = require('../lib/capability');
 
 const ROLE_VALUES = [
   'admin',
-  'kepala_sekolah',
-  'waka',
+  'supervisor',
   'guru',
   'guru_mapel',
   'wali_kelas',
   'kepala_tu',
   'staff_tu',
-  'siswa',
   'orang_tua'
 ];
 const ROLE_SET = new Set(ROLE_VALUES);
@@ -299,12 +297,7 @@ router.post(
     const className = body.class === undefined || body.class === null ? null : String(body.class).trim() || null;
     const teacherId = normalizeTeacherId(body.teacherId, roles, name);
 
-    let studentId = null;
-    if (roles.includes('siswa')) {
-      studentId = String(body.studentId ?? '').trim();
-      if (!studentId) throw new ValidationError('Siswa wajib dipilih untuk akun siswa');
-      assertStudentExists(studentId);
-    }
+    const studentId = null;
     if (roles.includes('wali_kelas') && !className) {
       throw new ValidationError('Kelas wajib diisi untuk akun wali kelas');
     }
@@ -379,17 +372,8 @@ router.put(
       throw new ValidationError('Kelas wajib diisi untuk akun wali kelas');
     }
 
-    let studentId = row.student_id;
-    if (roles.includes('siswa')) {
-      if (body.studentId !== undefined) {
-        studentId = String(body.studentId ?? '').trim() || null;
-      }
-      if (!studentId) throw new ValidationError('Siswa wajib dipilih untuk akun siswa');
-      assertStudentExists(studentId);
-    } else {
-      // Invariant: student_id hanya terisi untuk akun siswa.
-      studentId = null;
-    }
+    // Akun tidak lagi ditautkan ke baris siswa; kolom student_id dibiarkan kosong.
+    const studentId = null;
 
     const teacherId = normalizeTeacherId(
       body.teacherId !== undefined ? body.teacherId : row.teacher_id,
@@ -467,6 +451,7 @@ router.delete(
       db.prepare('DELETE FROM parent_students WHERE parent_id = ?').run(row.id);
       db.prepare('DELETE FROM teacher_assignments WHERE teacher_id = ?').run(row.id);
       db.prepare('UPDATE schedules SET teacher_id = NULL WHERE teacher_id = ?').run(row.id);
+      db.prepare('DELETE FROM notifications WHERE user_id = ?').run(row.id);
       db.prepare('DELETE FROM users WHERE id = ?').run(row.id);
     });
     remove();

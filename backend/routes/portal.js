@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../database');
 const authenticateToken = require('../middleware/auth');
-const { getRoles, hasFullAccess, studentIdOf } = require('../scope');
+const { getRoles, hasFullAccess } = require('../scope');
 
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 
@@ -34,10 +34,6 @@ const allowedStudents = (user) => {
       WHERE ps.parent_id = ?
       ORDER BY s.name
     `).all(user.id);
-  }
-  if (roles.includes('siswa')) {
-    return db.prepare('SELECT id, name, class, foto_siswa AS photo FROM students WHERE id = ?')
-      .all(studentIdOf(user));
   }
   return [];
 };
@@ -187,7 +183,7 @@ router.get('/summary', authenticateToken, (req, res) => {
       return res.json({
         children: [],
         selected: null,
-        message: 'Akun ini belum tertaut ke data siswa. Hubungi admin sekolah.'
+        message: 'Akun ini belum tertaut ke data anak. Hubungi admin sekolah.'
       });
     }
 

@@ -23,7 +23,6 @@ const users = [
   { email: 'guru@smk.id', password: 'guru123', name: 'Budi Santoso, S.Kom.', role: 'guru', roles: ['guru', 'guru_mapel'], teacher_id: 'teacher-001' },
   { email: 'rina@smk.id', password: 'guru123', name: 'Rina Marlina, S.Pd.', role: 'guru_mapel', roles: ['guru_mapel', 'wali_kelas'], class: 'X RPL 1', teacher_id: 'teacher-002' },
   { email: 'agus@smk.id', password: 'guru123', name: 'Agus Setiawan, M.Pd.', role: 'guru_mapel', roles: ['guru_mapel'], teacher_id: 'teacher-003' },
-  { email: 'siswa@smk.id', password: 'siswa123', name: 'Ahmad Fauzi', role: 'siswa', roles: ['siswa'], student_id: 'std-001' },
   { email: 'ortu@smk.id', password: 'ortu123', name: 'Siti Aminah', role: 'orang_tua', roles: ['orang_tua'], children: ['std-001', 'std-002'] },
   { email: 'ortu2@smk.id', password: 'ortu123', name: 'Dewi Lestari', role: 'orang_tua', roles: ['orang_tua'], children: ['std-005'] }
 ];
@@ -271,6 +270,5 @@ console.log('  stafftu@smk.id / Password123');
 console.log('  guru@smk.id / guru123');
 console.log('  rina@smk.id / guru123');
 console.log('  agus@smk.id / guru123');
-console.log('  siswa@smk.id / siswa123');
 console.log('  ortu@smk.id / ortu123');
 console.log('  ortu2@smk.id / ortu123');

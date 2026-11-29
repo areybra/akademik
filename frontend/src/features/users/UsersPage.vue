@@ -148,35 +148,33 @@ import Button from '../../components/ui/Button.vue'
 import UserFormModal from './UserFormModal.vue'
 import { useUserStore, type User, type UserDetail } from '../../stores/users'
 import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const ROLE_OPTIONS = [
   'admin',
-  'kepala_sekolah',
-  'waka',
+  'supervisor',
   'guru',
   'guru_mapel',
   'wali_kelas',
   'kepala_tu',
   'staff_tu',
-  'siswa',
   'orang_tua'
 ]
 
 const ROLE_LABELS: Record<string, string> = {
   admin: 'Admin',
-  kepala_sekolah: 'Kepala sekolah',
-  waka: 'Wakil kepala sekolah',
+  supervisor: 'Supervisor',
   guru: 'Guru',
   guru_mapel: 'Guru mapel',
   wali_kelas: 'Wali kelas',
   kepala_tu: 'Kepala TU',
   staff_tu: 'Staff TU',
-  siswa: 'Siswa',
   orang_tua: 'Orang tua'
 }
 
 const userStore = useUserStore()
 const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const uid = useId()
 
 const search = ref('')
@@ -200,7 +198,6 @@ const relationLabel = (user: User) => {
   const parts: string[] = []
   const roles = rolesOf(user)
   if (roles.includes('orang_tua')) parts.push(`Anak: ${user.children || 'belum ditautkan'}`)
-  if (roles.includes('siswa')) parts.push(`Siswa: ${user.student_name || 'belum ditautkan'}`)
   if (roles.includes('wali_kelas')) parts.push(`Wali kelas: ${user.class || 'belum diisi'}`)
   if (roles.includes('guru') || roles.includes('guru_mapel')) {
     parts.push(`Data guru: ${user.teacher_name || 'belum tertaut'}`)
@@ -271,7 +268,13 @@ const toggleActive = async (user: User) => {
   const question = nextActive
     ? `Aktifkan kembali akun ${user.name}?`
     : `Nonaktifkan akun ${user.name}? Pengguna tidak bisa login sampai diaktifkan lagi.`
-  if (!window.confirm(question)) return
+  const confirmed = await confirmStore.ask({
+    title: nextActive ? 'Aktifkan akun' : 'Nonaktifkan akun',
+    message: question,
+    confirmText: nextActive ? 'Aktifkan' : 'Nonaktifkan',
+    danger: !nextActive
+  })
+  if (!confirmed) return
   const ok = await userStore.toggleActive(user.id, nextActive)
   if (!ok) {
     setMessage(userStore.error || 'Gagal mengubah status akun.', 'error')
@@ -282,7 +285,13 @@ const toggleActive = async (user: User) => {
 
 const removeUser = async (user: User) => {
   const question = `Hapus akun ${user.name} (${user.email})? Relasi dan jadwal terkait ikut dibersihkan. Tindakan ini tidak bisa dibatalkan.`
-  if (!window.confirm(question)) return
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus akun',
+    message: question,
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (!confirmed) return
   const ok = await userStore.deleteUser(user.id)
   if (!ok) {
     setMessage(userStore.error || 'Gagal menghapus akun.', 'error')

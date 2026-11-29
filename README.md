@@ -36,7 +36,7 @@
 
 | Modul | Keterangan |
 |-------|------------|
-| **Dashboard** | Tampilan berbeda per peran: admin, supervisor, TU, guru, siswa/orang tua |
+| **Dashboard** | Tampilan berbeda per peran: admin, supervisor, TU, guru, orang tua |
 | **Manajemen Data** | Siswa, kelas, jurusan, guru, mata pelajaran, jadwal, akun pengguna |
 | **Mengajar** | Guru membuka sesi per jam, mengisi absensi + nilai, lalu mengirim (terkunci) |
 | **Nilai & Absensi** | Input per mata pelajaran, presensi harian, rekap; halaman khusus pengelola + supervisor |
@@ -53,16 +53,16 @@
 <table>
   <tr><th>Peran</th><th>Nilai Role</th><th>Tanggung jawab inti</th></tr>
   <tr><td>Administrator</td><td><code>admin</code></td><td>Akses penuh sistem, buka kunci sesi mengajar</td></tr>
-  <tr><td>Kepala Sekolah</td><td><code>kepala_sekolah</code></td><td>Supervisor akademik</td></tr>
-  <tr><td>Wakil Kepala Sekolah</td><td><code>waka</code></td><td>Supervisor akademik</td></tr>
+  <tr><td>Supervisor</td><td><code>supervisor</code></td><td>Supervisor akademik (gabungan Kepala Sekolah + Waka; ekspor, tulis nilai/ekskul, dan penugasan guru)</td></tr>
   <tr><td>Kepala Tata Usaha</td><td><code>kepala_tu</code></td><td>Administrasi, keuangan, dan data induk</td></tr>
   <tr><td>Staf Tata Usaha</td><td><code>staff_tu</code></td><td>Administrasi, keuangan, dan data induk</td></tr>
   <tr><td>Guru</td><td><code>guru</code></td><td>Role lama, tetap didukung</td></tr>
   <tr><td>Guru Mapel</td><td><code>guru_mapel</code></td><td>Mengajar, nilai + absensi mapel/kelas yang diampu</td></tr>
   <tr><td>Wali Kelas</td><td><code>wali_kelas</code></td><td>Mengajar, nilai + absensi kelas walinya, lihat tagihan</td></tr>
-  <tr><td>Siswa</td><td><code>siswa</code></td><td>Data, nilai, absensi, dan tagihan sendiri</td></tr>
   <tr><td>Orang Tua</td><td><code>orang_tua</code></td><td>Laporan dan tagihan anaknya</td></tr>
 </table>
+
+> Role `siswa`, `kepala_sekolah`, dan `waka` telah dihapus. Akun siswa lama dihapus permanen; data di tabel `students` tetap utuh dan diakses via orang tua/wali. Role `kepala_sekolah` dan `waka` digabung menjadi `supervisor`.
 
 Satu akun boleh punya beberapa role. Izin dan cakupan data digabung (union) dari semua role tersebut, mis. `guru_mapel` + `wali_kelas`.
 
@@ -75,16 +75,17 @@ Semua akun dibuat oleh `npm run seed` (idempoten). Password peka huruf besar/kec
 <table>
   <tr><th>Peran</th><th>Email</th><th>Password</th><th>Catatan</th></tr>
   <tr><td>Administrator</td><td><code>admin@example.com</code></td><td><code>Password123</code></td><td>Akses penuh</td></tr>
-  <tr><td>Kepala Sekolah</td><td><code>kepsek@smk.id</code></td><td><code>Password123</code></td><td>Supervisor</td></tr>
-  <tr><td>Wakil Kepala Sekolah</td><td><code>waka@smk.id</code></td><td><code>Password123</code></td><td>Supervisor</td></tr>
+  <tr><td>Supervisor</td><td><code>kepsek@smk.id</code></td><td><code>Password123</code></td><td>Supervisor (gabungan Kepala Sekolah + Waka)</td></tr>
+  <tr><td>Supervisor</td><td><code>waka@smk.id</code></td><td><code>Password123</code></td><td>Supervisor (akun kedua, izin sama)</td></tr>
   <tr><td>Kepala Tata Usaha</td><td><code>kepalatu@smk.id</code></td><td><code>Password123</code></td><td>Administrasi + keuangan</td></tr>
   <tr><td>Staf Tata Usaha</td><td><code>stafftu@smk.id</code></td><td><code>Password123</code></td><td>Administrasi + keuangan</td></tr>
-  <tr><td>Guru Mapel</td><td><code>guru1@smk.id</code></td><td><code>Password123</code></td><td>Informatika + Pemrograman Web, X RPL 1</td></tr>
-  <tr><td>Wali Kelas</td><td><code>wali1@smk.id</code></td><td><code>Password123</code></td><td>Kelas X RPL 1 (juga guru mapel)</td></tr>
-  <tr><td>Guru</td><td><code>guru@smk.id</code></td><td><code>guru123</code></td><td>Role lama</td></tr>
-  <tr><td>Siswa</td><td><code>siswa@smk.id</code></td><td><code>siswa123</code></td><td>Data sendiri</td></tr>
+  <tr><td>Guru Mapel</td><td><code>guru1@smk.id</code></td><td><code>Password123</code></td><td>Bahasa Indonesia, X RPL 1 / XI RPL 1 / XII TKJ 1</td></tr>
+  <tr><td>Wali Kelas</td><td><code>wali1@smk.id</code></td><td><code>Password123</code></td><td>Kelas X RPL 1 (juga guru mapel Matematika)</td></tr>
+  <tr><td>Guru</td><td><code>guru@smk.id</code></td><td><code>guru123</code></td><td>Role lama, Informatika + Pemrograman Web</td></tr>
   <tr><td>Orang Tua</td><td><code>ortu@smk.id</code></td><td><code>ortu123</code></td><td>Anak: std-001 dan std-002</td></tr>
 </table>
+
+> Akun `siswa@smk.id` dihapus permanen; data di tabel `students` tetap utuh dan diakses via orang tua/wali.
 
 Contoh uji login:
 
@@ -103,19 +104,19 @@ Baca = boleh membuka halaman. Tulis = boleh tambah/ubah/hapus/impor.
 <table>
   <tr><th>Fitur</th><th>Baca</th><th>Tulis</th></tr>
   <tr><td>Dashboard</td><td>semua role (isi berbeda)</td><td>—</td></tr>
-  <tr><td>Siswa</td><td>admin, kepsek, waka, TU, wali_kelas (kelasnya), siswa, orang_tua</td><td>admin, kepala_tu, staff_tu</td></tr>
-  <tr><td>Kelas</td><td>admin, kepsek, waka, TU, wali_kelas</td><td>admin, kepala_tu, staff_tu</td></tr>
-  <tr><td>Guru</td><td>admin, kepsek, waka, TU</td><td>admin, kepala_tu, staff_tu</td></tr>
+  <tr><td>Siswa</td><td>admin, supervisor, TU, wali_kelas (kelasnya), orang_tua</td><td>admin, kepala_tu, staff_tu</td></tr>
+  <tr><td>Kelas</td><td>admin, supervisor, TU, wali_kelas</td><td>admin, kepala_tu, staff_tu</td></tr>
+  <tr><td>Guru</td><td>admin, supervisor, TU</td><td>admin, kepala_tu, staff_tu</td></tr>
   <tr><td>Jadwal</td><td>semua role</td><td>admin, kepala_tu, staff_tu</td></tr>
   <tr><td>Mengajar</td><td>guru, guru_mapel, wali_kelas (plus admin/supervisor untuk pantau)</td><td>guru pada sesi miliknya, sebelum dikirim</td></tr>
-  <tr><td>Absensi</td><td>admin, kepsek, waka, TU; siswa/orang tua lihat laporan sendiri</td><td>admin, kepsek, waka, guru_mapel/guru (kelas diampu), wali_kelas (kelasnya)</td></tr>
-  <tr><td>Nilai</td><td>admin, kepsek, waka, TU; siswa/orang tua lihat laporan sendiri</td><td>admin, kepsek, waka, guru_mapel/guru (mapel + kelas diampu), wali_kelas (kelasnya)</td></tr>
-  <tr><td>Ekskul & Prestasi</td><td>admin, kepsek, waka, guru, wali_kelas, siswa, orang_tua</td><td>admin, kepsek, waka</td></tr>
-  <tr><td>Tagihan</td><td>admin, kepsek, waka, TU, wali_kelas, siswa, orang_tua</td><td>admin, kepala_tu, staff_tu; orang_tua unggah bukti bayar</td></tr>
+  <tr><td>Absensi</td><td>admin, supervisor, TU; orang tua lihat laporan sendiri</td><td>admin, supervisor, guru_mapel/guru (kelas diampu), wali_kelas (kelasnya)</td></tr>
+  <tr><td>Nilai</td><td>admin, supervisor, TU; orang tua lihat laporan sendiri</td><td>admin, supervisor, guru_mapel/guru (mapel + kelas diampu), wali_kelas (kelasnya)</td></tr>
+  <tr><td>Ekskul & Prestasi</td><td>admin, supervisor, guru, wali_kelas, orang_tua</td><td>admin, supervisor</td></tr>
+  <tr><td>Tagihan</td><td>admin, supervisor, TU, wali_kelas, orang_tua</td><td>admin, kepala_tu, staff_tu; orang_tua unggah bukti bayar</td></tr>
   <tr><td>Manajemen Akun (halaman <code>/accounts</code>)</td><td>admin</td><td>admin: akun, tautan orang tua, penugasan mengajar</td></tr>
-  <tr><td>Pengguna (API <code>/api/users</code>)</td><td>admin, kepsek, waka, TU</td><td>admin, kepala_tu, staff_tu; hapus akun hanya admin</td></tr>
-  <tr><td>Relasi orang tua</td><td>admin, kepsek, waka, TU</td><td>admin, kepala_tu</td></tr>
-  <tr><td>Penugasan guru</td><td>admin, kepsek, waka, TU</td><td>admin, kepala_sekolah</td></tr>
+  <tr><td>Pengguna (API <code>/api/users</code>)</td><td>admin, supervisor, TU</td><td>admin, kepala_tu, staff_tu; hapus akun hanya admin</td></tr>
+  <tr><td>Relasi orang tua</td><td>admin, supervisor, TU</td><td>admin, kepala_tu</td></tr>
+  <tr><td>Penugasan guru</td><td>admin, supervisor, TU</td><td>admin, supervisor</td></tr>
 </table>
 
 > **Aturan penting:**
@@ -132,13 +133,13 @@ Baca = boleh membuka halaman. Tulis = boleh tambah/ubah/hapus/impor.
 | Peran | Menu sidebar |
 |---|---|
 | admin | Dashboard, Pengaturan, Siswa, Kelas, Guru, Jadwal, Absensi, Nilai, Ekskul, Prestasi, Tagihan, Manajemen Akun |
-| kepsek, waka | Dashboard, Pengaturan, Siswa, Kelas, Guru, Jadwal, Absensi, Nilai, Ekskul, Prestasi, Tagihan |
+| supervisor | Dashboard, Pengaturan, Siswa, Kelas, Guru, Jadwal, Absensi, Nilai, Ekskul, Prestasi, Tagihan |
 | kepala_tu, staff_tu | Dashboard, Pengaturan, Siswa, Kelas, Guru, Jadwal, Absensi, Nilai, Tagihan |
 | guru, guru_mapel | Dashboard, Jadwal (hanya lihat), Mengajar, Ekskul, Prestasi |
 | wali_kelas | Dashboard, Siswa, Kelas, Jadwal (hanya lihat), Mengajar, Ekskul, Prestasi, Tagihan |
-| siswa, orang_tua | Dashboard, Jadwal, Laporan Absensi, Laporan Nilai, Ekskul, Prestasi, Tagihan, Profil |
+| orang_tua | Dashboard, Jadwal, Laporan Absensi, Laporan Nilai, Ekskul, Prestasi, Tagihan, Profil |
 
-Jadwal dikelola admin + TU. Kepsek/waka hanya memantau, guru hanya membaca. Halaman **Pengaturan** hanya dibuka admin (tema + kontak bantuan); akun, tautan orang tua, dan penugasan mengajar ada di kategori **Akun → Manajemen Akun**. API relasi dan pengguna tetap tersedia untuk peran yang berwenang.
+Jadwal dikelola admin + TU. Supervisor hanya memantau, guru hanya membaca. Halaman **Pengaturan** hanya dibuka admin (tema + kontak bantuan); akun, tautan orang tua, dan penugasan mengajar ada di kategori **Akun → Manajemen Akun**. API relasi dan pengguna tetap tersedia untuk peran yang berwenang.
 
 ---
 
@@ -147,10 +148,10 @@ Jadwal dikelola admin + TU. Kepsek/waka hanya memantau, guru hanya membaca. Hala
 | Audience | Peran | Isi |
 |---|---|---|
 | `admin` | admin | KPI siswa/guru/kehadiran/tunggakan, tren + donut kehadiran, komposisi siswa, nilai + distribusi, kehadiran terendah, nilai tertinggi, billing |
-| `supervisor` | kepsek, waka | KPI kehadiran/nilai/guru/kelas, tren + donut, nilai + distribusi, kehadiran terendah, nilai tertinggi |
+| `supervisor` | supervisor | KPI kehadiran/nilai/guru/kelas, tren + donut, nilai + distribusi, kehadiran terendah, nilai tertinggi |
 | `tu` | kepala_tu, staff_tu | KPI siswa/guru/kehadiran/tunggakan, tren + donut, komposisi siswa, nilai + distribusi, billing |
 | `teacher` | guru, guru_mapel, wali_kelas | KPI sesi hari ini/belum dikirim/siswa diampu/rata-rata nilai, panel Sesi Mengajar Hari Ini, tren + donut, nilai |
-| `personal` | siswa, orang_tua | Portal ringkas pribadi (kehadiran + nilai anak) |
+| `personal` | orang_tua | Portal ringkas pribadi (kehadiran + nilai anak) |
 
 Audience ditentukan backend dari role akun, jadi tampilan tidak bisa dipaksa dari sisi klien.
 
@@ -260,7 +261,7 @@ npm run build               # type check + build produksi
 ## ⚠️ Catatan
 
 - `backend/.env`, `*.db`, `node_modules`, `dist`, `*.log`, `.agent-teams/`, dan `security-audit/` **tidak** di-commit (lihat `.gitignore`).
-- Akun `siswa@smk.id` adalah akun demo lama (id uuid, bukan `std-001`); nilainya kosong saat login. Untuk demo data siswa, gunakan akun admin atau wali kelas.
+- Akun siswa `siswa@smk.id` dihapus permanen; data di tabel `students` tetap utuh dan diakses via orang tua/wali. Untuk demo data siswa, gunakan akun admin atau wali kelas.
 - Data demo mencakup 13 siswa, 5 guru, 72 jadwal (Senin–Sabtu), dan sesi mengajar 7 hari terakhir.
 
 ---

@@ -162,15 +162,19 @@ import Input from '../../components/ui/Input.vue'
 import { useAuthStore } from '../../stores/auth'
 import { compareClassNames } from '../../utils/classes'
 import { useExport } from '../../composables/useExport'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const uid = useId()
 
 const studentStore = useStudentStore()
 const teacherStore = useTeacherStore()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 
 const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_tu', 'staff_tu']))
-const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['kepala_sekolah', 'waka']))
+const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['supervisor']))
 
 const { exportToCsv } = useExport()
 const exportClasses = () => {
@@ -278,9 +282,16 @@ const saveClass = () => {
   closeModal()
 }
 
-const deleteClass = (id: string) => {
-  if (confirm('Hapus data kelas ini?')) {
+const deleteClass = async (id: string) => {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus kelas',
+    message: 'Hapus data kelas ini?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     classes.value = classes.value.filter(c => c.id !== id)
+    toastStore.success('Kelas dihapus.')
   }
 }
 </script>

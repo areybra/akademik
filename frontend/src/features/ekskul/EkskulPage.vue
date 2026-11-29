@@ -194,13 +194,17 @@ import type { Ekskul } from '../../types'
 import Button from '../../components/ui/Button.vue'
 import Modal from '../../components/ui/Modal.vue'
 import Input from '../../components/ui/Input.vue'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const ekskulStore = useEkskulStore()
 const uid = useId()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const { exportToCsv } = useExport()
 
-const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka']))
+const canEdit = computed(() => authStore.hasAnyRole(['admin', 'supervisor']))
 const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['kepala_tu', 'staff_tu']))
 
 onMounted(async () => {
@@ -274,15 +278,21 @@ const saveEkskul = async () => {
   }
 
   if (!success) {
-    alert(`Gagal menyimpan ekskul: ${ekskulStore.error}`)
+    toastStore.error(`Gagal menyimpan ekskul: ${ekskulStore.error}`)
   }
 }
 
 const deleteEkskul = async (id: string) => {
-  if (confirm('Konfirmasi: Hapus data ekskul ini secara permanen?')) {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus ekskul',
+    message: 'Hapus data ekskul ini secara permanen?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     const success = await ekskulStore.deleteEkskul(id)
     if (!success) {
-      alert(`Gagal menghapus ekskul: ${ekskulStore.error}`)
+      toastStore.error(`Gagal menghapus ekskul: ${ekskulStore.error}`)
     }
   }
 }

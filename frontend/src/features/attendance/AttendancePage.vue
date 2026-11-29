@@ -230,16 +230,18 @@ import { usePortalStore } from '../../stores/portal'
 import Button from '../../components/ui/Button.vue'
 import { useExport } from '../../composables/useExport'
 import { useApi } from '../../composables/useApi'
+import { useToastStore } from '../../stores/toastStore'
 
 const uid = useId()
 const authStore = useAuthStore()
 const studentStore = useStudentStore()
 const attendanceStore = useAttendanceStore()
 const portalStore = usePortalStore()
+const toastStore = useToastStore()
 const { exportToCsv } = useExport()
 const { fetchWithAuth } = useApi()
 
-const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua', 'siswa']))
+const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua']))
 const personalSubtitle = computed(() =>
   authStore.hasAnyRole(['orang_tua']) ? 'Kalender kehadiran anak per bulan.' : 'Kalender kehadiran Anda per bulan.'
 )
@@ -428,7 +430,7 @@ const exportAttendance = () => {
 
 const saveAttendance = async () => {
   if (!selectedClass.value) {
-    alert('Pilih kelas terlebih dahulu agar rekap tidak menimpa seluruh sekolah.')
+    toastStore.warning('Pilih kelas terlebih dahulu agar rekap tidak menimpa seluruh sekolah.')
     return
   }
   const recordsToSave = filteredStudents.value.map((student) => {
@@ -449,9 +451,9 @@ const saveAttendance = async () => {
   const success = await attendanceStore.saveBulkAttendance(recordsToSave)
 
   if (success) {
-    alert(`Absensi untuk tanggal ${selectedDate.value} berhasil disimpan!`)
+    toastStore.success(`Absensi untuk tanggal ${selectedDate.value} berhasil disimpan.`)
   } else {
-    alert(`Gagal menyimpan absensi: ${attendanceStore.error}`)
+    toastStore.error(`Gagal menyimpan absensi: ${attendanceStore.error}`)
   }
 }
 

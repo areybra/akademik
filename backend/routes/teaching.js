@@ -11,7 +11,7 @@ const {
   notifySessionUnlocked
 } = require('../lib/notify');
 
-const TEACHING_ROLES = ['admin', 'kepala_sekolah', 'waka', 'guru', 'guru_mapel', 'wali_kelas'];
+const TEACHING_ROLES = ['admin', 'supervisor', 'guru', 'guru_mapel', 'wali_kelas'];
 
 const attendanceCount = (sessionId) =>
   db.prepare('SELECT COUNT(*) AS count FROM lesson_attendances WHERE session_id = ?').get(sessionId).count;

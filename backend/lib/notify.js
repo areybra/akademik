@@ -61,9 +61,6 @@ const homeroomOf = (className) =>
     .filter((user) => getRoles(user).includes('wali_kelas') && user.class === className)
     .map((user) => user.id);
 
-const studentUserOf = (studentId) =>
-  db.prepare('SELECT id FROM users WHERE student_id = ?').all(studentId).map((row) => row.id);
-
 const parentsOf = (studentId) =>
   db.prepare('SELECT parent_id FROM parent_students WHERE student_id = ?').all(studentId).map((row) => row.parent_id);
 
@@ -102,12 +99,12 @@ const notifySessionMissed = (session, schedule) => {
     dedupeKey: `session-missed:${session?.id || `${schedule.id}:${date}`}`
   };
   notifyUsers(teacherUserOf(session?.teacher_id || schedule.teacher_id), payload);
-  notifyUsers(usersWithRoles(['admin', 'kepala_sekolah', 'waka']), payload);
+  notifyUsers(usersWithRoles(['admin', 'supervisor']), payload);
 };
 
 const notifySessionSubmitted = (session, schedule) => {
   if (!session || !schedule) return;
-  notifyUsers(usersWithRoles(['admin', 'kepala_sekolah', 'waka']), {
+  notifyUsers(usersWithRoles(['admin', 'supervisor']), {
     type: 'session-submitted',
     title: 'Sesi mengajar terkirim',
     message: `${schedule.teacher || 'Guru'} mengirim absensi ${schedule.subject} (${schedule.class}) tanggal ${formatDate(session.date)}.`,
@@ -151,7 +148,6 @@ const notifyGrade = (grade) => {
     link: '/grades',
     dedupeKey: `grade:${student.id}:${grade.subject}:${grade.date}`
   };
-  notifyUsers(studentUserOf(student.id), payload);
   notifyUsers(parentsOf(student.id), payload);
 };
 
@@ -163,7 +159,6 @@ const notifyBillCreated = (bill) => {
     link: '/billing',
     dedupeKey: `bill-new:${bill.id}`
   };
-  notifyUsers(studentUserOf(bill.student_id), payload);
   notifyUsers(parentsOf(bill.student_id), payload);
 };
 
@@ -186,7 +181,6 @@ const notifyBillStatus = (bill, status) => {
     link: '/billing',
     dedupeKey: `bill-${status}:${bill.id}:${bill.updated_at || ''}`
   };
-  notifyUsers(studentUserOf(bill.student_id), payload);
   notifyUsers(parentsOf(bill.student_id), payload);
 };
 
@@ -261,6 +255,5 @@ module.exports = {
   usersWithRoles,
   homeroomOf,
   parentsOf,
-  studentUserOf,
   teacherUserOf
 };

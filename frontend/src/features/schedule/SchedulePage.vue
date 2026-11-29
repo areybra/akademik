@@ -376,6 +376,8 @@ import Button from '../../components/ui/Button.vue'
 import Modal from '../../components/ui/Modal.vue'
 import Input from '../../components/ui/Input.vue'
 import { useExport } from '../../composables/useExport'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
 const dayOptions = DAYS
@@ -388,9 +390,11 @@ const teacherStore = useTeacherStore()
 const studentStore = useStudentStore()
 const relationStore = useRelationStore()
 const portalStore = usePortalStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 
 const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_tu', 'staff_tu']))
-const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua', 'siswa']))
+const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua']))
 const canExport = computed(() => !isPersonal.value)
 
 const { exportToCsv, toCsv } = useExport()
@@ -550,11 +554,11 @@ const closeModal = () => {
 
 const saveSchedule = async () => {
   if (!formData.class || !formData.subject || !formData.startTime || !formData.endTime || !formData.room) {
-    alert('Lengkapi kelas, mapel, jam, dan ruangan.')
+    toastStore.warning('Lengkapi kelas, mapel, jam, dan ruangan.')
     return
   }
   if (!formData.teacherId) {
-    alert('Pilih guru pengampu terlebih dahulu.')
+    toastStore.warning('Pilih guru pengampu terlebih dahulu.')
     return
   }
   const time = `${formData.startTime} - ${formData.endTime}`
@@ -582,14 +586,20 @@ const saveSchedule = async () => {
     await relationStore.fetchAssignments()
     await relationStore.fetchTeacherDirectory()
   } else {
-    alert(`Gagal menyimpan jadwal: ${scheduleStore.error}`)
+    toastStore.error(`Gagal menyimpan jadwal: ${scheduleStore.error}`)
   }
 }
 
 const deleteSchedule = async (id: string) => {
-  if (confirm('Apakah Anda yakin ingin menghapus jadwal ini?')) {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus jadwal',
+    message: 'Hapus jadwal ini?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     const success = await scheduleStore.deleteSchedule(id)
-    if (!success) alert(`Gagal menghapus jadwal: ${scheduleStore.error}`)
+    if (!success) toastStore.error(`Gagal menghapus jadwal: ${scheduleStore.error}`)
   }
 }
 
@@ -670,7 +680,12 @@ const executeImport = async () => {
     return
   }
   const modeLabel = importMode.value === 'replace' ? 'mengganti seluruh jadwal' : 'menggabungkan jadwal'
-  if (!confirm(`Terapkan impor dengan ${modeLabel}?`)) return
+  const confirmed = await confirmStore.ask({
+    title: 'Terapkan impor',
+    message: `Terapkan impor dengan ${modeLabel}?`,
+    confirmText: 'Terapkan'
+  })
+  if (!confirmed) return
 
   importing.value = true
   const result = await scheduleStore.importSchedules(importFile.value, {
@@ -686,7 +701,7 @@ const executeImport = async () => {
   closeImportModal()
   await relationStore.fetchAssignments()
   await relationStore.fetchTeacherDirectory()
-  alert(
+  toastStore.success(
     `Impor diterapkan: ${result.report?.summary.create || 0} baru, ${result.report?.summary.update || 0} diperbarui, ${result.report?.summary.same || 0} tetap.`
   )
 }

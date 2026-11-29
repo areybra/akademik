@@ -61,18 +61,6 @@
         </div>
       </div>
 
-      <!-- Siswa -->
-      <div v-if="needsStudent" class="rounded-xl border border-line bg-slate-50/60 p-3 space-y-2">
-        <label :for="`${uid}-student`" class="clean-label">Siswa yang ditautkan</label>
-        <input :id="`${uid}-student-query`" v-model="form.studentQuery" type="text" class="clean-input" placeholder="Cari nama siswa…" />
-        <select :id="`${uid}-student`" v-model="form.studentId" class="clean-input appearance-none cursor-pointer">
-          <option value="">— Pilih siswa —</option>
-          <option v-for="student in studentOptions" :key="student.id" :value="student.id">
-            {{ student.name }} · {{ student.class }}
-          </option>
-        </select>
-      </div>
-
       <!-- Orang tua -->
       <div v-if="needsParent" role="group" :aria-labelledby="`${uid}-children`" class="rounded-xl border border-line bg-slate-50/60 p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -158,14 +146,12 @@ import { useRelationStore } from '../../stores/relation'
 
 const ROLE_OPTIONS = [
   { value: 'admin', label: 'Admin' },
-  { value: 'kepala_sekolah', label: 'Kepala sekolah' },
-  { value: 'waka', label: 'Wakil kepala sekolah' },
+  { value: 'supervisor', label: 'Supervisor' },
   { value: 'guru', label: 'Guru' },
   { value: 'guru_mapel', label: 'Guru mapel' },
   { value: 'wali_kelas', label: 'Wali kelas' },
   { value: 'kepala_tu', label: 'Kepala TU' },
   { value: 'staff_tu', label: 'Staff TU' },
-  { value: 'siswa', label: 'Siswa' },
   { value: 'orang_tua', label: 'Orang tua / wali' }
 ]
 
@@ -198,11 +184,9 @@ const form = reactive({
   role: 'orang_tua',
   extraRoles: [] as string[],
   className: '',
-  studentId: '',
   teacherId: '',
   parentStudentIds: [] as string[],
   assignments: [] as Array<{ subject: string; class: string }>,
-  studentQuery: '',
   childQuery: ''
 })
 
@@ -218,7 +202,6 @@ const activeRoles = computed(() => {
   return roles
 })
 
-const needsStudent = computed(() => activeRoles.value.includes('siswa'))
 const needsParent = computed(() => activeRoles.value.includes('orang_tua'))
 const needsWali = computed(() => activeRoles.value.includes('wali_kelas'))
 const isTeacherRole = computed(
@@ -234,23 +217,6 @@ const filteredStudents = computed(() => {
       student.class.toLowerCase().includes(query) ||
       student.niup.toLowerCase().includes(query)
   )
-})
-
-const studentOptions = computed(() => {
-  const query = form.studentQuery.trim().toLowerCase()
-  const base = query
-    ? studentStore.students.filter(
-        (student) =>
-          student.name.toLowerCase().includes(query) ||
-          student.class.toLowerCase().includes(query) ||
-          student.niup.toLowerCase().includes(query)
-      )
-    : studentStore.students
-  if (form.studentId && !base.some((student) => student.id === form.studentId)) {
-    const current = studentStore.students.find((student) => student.id === form.studentId)
-    if (current) return [current, ...base]
-  }
-  return base
 })
 
 const subjectOptions = computed(() => {
@@ -274,11 +240,9 @@ const resetForm = () => {
   form.role = 'orang_tua'
   form.extraRoles = []
   form.className = ''
-  form.studentId = ''
   form.teacherId = ''
   form.parentStudentIds = []
   form.assignments = []
-  form.studentQuery = ''
   form.childQuery = ''
   error.value = ''
 }
@@ -294,7 +258,6 @@ const initForm = () => {
     (role) => role !== detail.role && EXTRA_ROLES.some((option) => option.value === role)
   )
   form.className = detail.class || ''
-  form.studentId = detail.student_id || ''
   form.teacherId = detail.teacher_id || ''
   form.parentStudentIds = [...detail.parentStudentIds]
   form.assignments = detail.assignments.map((item) => ({ subject: item.subject, class: item.class }))
@@ -337,7 +300,6 @@ const validate = () => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return 'Format email tidak valid.'
   if (!props.user && form.password.length < 6) return 'Password minimal 6 karakter.'
   if (props.user && form.password.length > 0 && form.password.length < 6) return 'Password minimal 6 karakter.'
-  if (needsStudent.value && !form.studentId) return 'Pilih siswa untuk akun siswa.'
   if (needsParent.value && form.parentStudentIds.length === 0) return 'Pilih minimal satu anak untuk akun orang tua.'
   if (needsWali.value && !form.className.trim()) return 'Isi kelas untuk akun wali kelas.'
   if (
@@ -356,7 +318,6 @@ const buildPayload = (): UserForm => {
     role: form.role,
     roles: activeRoles.value,
     class: needsWali.value ? form.className.trim() || null : null,
-    studentId: needsStudent.value ? form.studentId : null,
     teacherId: isTeacherRole.value ? form.teacherId || null : null,
     parentStudentIds: needsParent.value ? [...form.parentStudentIds] : [],
     assignments: isTeacherRole.value

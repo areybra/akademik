@@ -20,12 +20,14 @@
     </router-view>
   </div>
   <AlertToast />
+  <ConfirmDialog />
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 import AppLayout from './components/layout/AppLayout.vue'
 import AlertToast from './components/ui/AlertToast.vue'
+import ConfirmDialog from './components/ui/ConfirmDialog.vue'
 
 const route = useRoute()
 </script>

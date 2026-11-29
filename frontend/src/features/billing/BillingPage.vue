@@ -260,16 +260,18 @@ import type { Bill, Student } from '../../types'
 import Input from '../../components/ui/Input.vue'
 import Modal from '../../components/ui/Modal.vue'
 import { useExport } from '../../composables/useExport'
+import { useToastStore } from '../../stores/toastStore'
 
 const uid = useId()
 const authStore = useAuthStore()
 const billingStore = useBillingStore()
 const studentStore = useStudentStore()
 const portalStore = usePortalStore()
+const toastStore = useToastStore()
 
-const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua', 'siswa']))
+const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua']))
 const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_tu', 'staff_tu']))
-const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['kepala_sekolah', 'waka']))
+const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['supervisor']))
 const canPay = computed(() => authStore.hasAnyRole(['orang_tua']))
 
 const { exportToCsv } = useExport()
@@ -422,7 +424,7 @@ const handleProofFile = (event: Event) => {
 
 const submitCreateBill = async () => {
   if (!createForm.value.studentId || !createForm.value.period || !createForm.value.amount) {
-    alert('Lengkapi data tagihan terlebih dahulu.')
+    toastStore.warning('Lengkapi data tagihan terlebih dahulu.')
     return
   }
 
@@ -436,7 +438,7 @@ const submitCreateBill = async () => {
   if (success) {
     closeCreateModal()
   } else {
-    alert(`Gagal membuat tagihan: ${billingStore.error}`)
+    toastStore.error(`Gagal membuat tagihan: ${billingStore.error}`)
   }
 }
 
@@ -450,13 +452,13 @@ const submitEditBill = async () => {
   if (success) {
     closeEditModal()
   } else {
-    alert(`Gagal memperbarui tagihan: ${billingStore.error}`)
+    toastStore.error(`Gagal memperbarui tagihan: ${billingStore.error}`)
   }
 }
 
 const submitUploadProof = async () => {
   if (!currentBill.value || !proofFile.value) {
-    alert('Silakan pilih file bukti bayar terlebih dahulu.')
+    toastStore.warning('Silakan pilih file bukti bayar terlebih dahulu.')
     return
   }
 
@@ -472,13 +474,13 @@ const submitUploadProof = async () => {
       if (success) {
         closeUploadModal()
       } else {
-        alert(`Gagal mengirim bukti bayar: ${billingStore.error}`)
+        toastStore.error(`Gagal mengirim bukti bayar: ${billingStore.error}`)
       }
     }
     reader.readAsDataURL(proofFile.value)
   } catch (err) {
     console.error(err)
-    alert('Terjadi kesalahan saat memproses bukti bayar.')
+    toastStore.error('Terjadi kesalahan saat memproses bukti bayar.')
   }
 }
 

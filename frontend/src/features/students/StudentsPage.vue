@@ -681,9 +681,13 @@ import Pagination from '../../components/ui/Pagination.vue'
 import { sortClassNames } from '../../utils/classes'
 import { useExport } from '../../composables/useExport'
 import { useAuthStore } from '../../stores/auth'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const studentStore = useStudentStore()
 const authStore = useAuthStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const uid = useId()
 const { exportToCsv } = useExport()
 
@@ -820,13 +824,13 @@ const handleFotoSiswaChange = async (event: Event) => {
   if (!file) return
 
   if (!file.type.startsWith('image/')) {
-    alert('Hanya file gambar yang diizinkan.')
+    toastStore.warning('Hanya file gambar yang diizinkan.')
     input.value = ''
     return
   }
 
   if (file.size > 2 * 1024 * 1024) {
-    alert('Ukuran foto melebihi 2MB.')
+    toastStore.warning('Ukuran foto melebihi 2MB.')
     input.value = ''
     return
   }
@@ -845,10 +849,10 @@ const handleFotoSiswaChange = async (event: Event) => {
     if (response.ok && result.filename) {
       formData.foto_siswa = result.filename
     } else {
-      alert('Gagal upload foto: ' + (result.message || 'Unknown error'))
+      toastStore.error('Gagal upload foto: ' + (result.message || 'Unknown error'))
     }
   } catch (error) {
-    alert('Terjadi kesalahan saat upload foto.')
+    toastStore.error('Terjadi kesalahan saat upload foto.')
     console.error('Upload error:', error)
   } finally {
     uploadingFotoSiswa.value = false
@@ -981,15 +985,21 @@ const saveStudent = async () => {
   if (success) {
     closeModal()
   } else {
-    alert(`Gagal menyimpan data siswa: ${studentStore.error}`)
+    toastStore.error(`Gagal menyimpan data siswa: ${studentStore.error}`)
   }
 }
 
 const deleteStudent = async (id: string) => {
-  if (confirm('Konfirmasi: Hapus record siswa ini secara permanen dari database?')) {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus siswa',
+    message: 'Hapus record siswa ini secara permanen dari database?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     const success = await studentStore.deleteStudent(id)
     if (!success) {
-      alert(`Gagal menghapus data siswa: ${studentStore.error}`)
+      toastStore.error(`Gagal menghapus data siswa: ${studentStore.error}`)
     }
   }
 }
@@ -1068,7 +1078,7 @@ const onFileChange = (event: any) => {
   if (!file) return
 
   if (!file.name.toLowerCase().endsWith('.csv')) {
-    alert('Hanya file CSV yang diizinkan!')
+    toastStore.warning('Hanya file CSV yang diizinkan!')
     return
   }
 
@@ -1155,7 +1165,7 @@ const parseCSV = (content: string) => {
 // Method proses import
 const processImport = async () => {
   if (importPreview.value.length === 0) {
-    alert('Tidak ada data valid yang terdeteksi.')
+    toastStore.warning('Tidak ada data valid yang terdeteksi.')
     return
   }
 
@@ -1163,12 +1173,12 @@ const processImport = async () => {
   const success = await studentStore.bulkAddStudents(importPreview.value)
 
   if (!success) {
-    alert('Gagal mengimpor data: ' + (studentStore.error || 'Terjadi kesalahan'))
+    toastStore.error('Gagal mengimpor data: ' + (studentStore.error || 'Terjadi kesalahan'))
     return
   }
 
   await studentStore.fetchStudents()
-  alert('Berhasil mengimpor ' + count + ' siswa')
+  toastStore.success('Berhasil mengimpor ' + count + ' siswa')
   closeImportModal()
 }
 </script>

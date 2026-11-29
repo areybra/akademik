@@ -8,7 +8,7 @@
 const db = require('./database');
 
 const TEACHER_ROLES = ['guru_mapel', 'guru'];
-const FULL_ACCESS_ROLES = ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'];
+const FULL_ACCESS_ROLES = ['admin', 'supervisor', 'kepala_tu', 'staff_tu'];
 
 // Ambil daftar role user: kolom `roles` (JSON array) 우선, fallback ke `role` (string tunggal).
 const getRoles = (user) => {
@@ -39,16 +39,12 @@ const unionScopes = (scopes) => {
   };
 };
 
-// ID baris students milik akun siswa (kolom student_id, fallback id lama).
-const studentIdOf = (user) => user.student_id || user.id;
-
 // Klausa pada tabel students (kolom id/class).
 function studentScope(user) {
   const roles = getRoles(user);
   if (hasFullAccess(user)) return { sql: '1 = 1', params: [] };
 
   const scopes = [];
-  if (roles.includes('siswa')) scopes.push({ sql: 'id = ?', params: [studentIdOf(user)] });
   if (roles.includes('orang_tua')) {
     scopes.push({
       sql: 'id IN (SELECT student_id FROM parent_students WHERE parent_id = ?)',
@@ -73,7 +69,6 @@ function gradeScope(user) {
   if (hasFullAccess(user)) return { sql: '1 = 1', params: [] };
 
   const scopes = [];
-  if (roles.includes('siswa')) scopes.push({ sql: 'student_id = ?', params: [studentIdOf(user)] });
   if (roles.includes('orang_tua')) {
     scopes.push({
       sql: 'student_id IN (SELECT student_id FROM parent_students WHERE parent_id = ?)',
@@ -98,7 +93,6 @@ function attendanceScope(user) {
   if (hasFullAccess(user)) return { sql: '1 = 1', params: [] };
 
   const scopes = [];
-  if (roles.includes('siswa')) scopes.push({ sql: 'student_id = ?', params: [studentIdOf(user)] });
   if (roles.includes('orang_tua')) {
     scopes.push({
       sql: 'student_id IN (SELECT student_id FROM parent_students WHERE parent_id = ?)',
@@ -125,7 +119,6 @@ function billingScope(user) {
   if (hasFullAccess(user)) return { sql: '1 = 1', params: [] };
 
   const scopes = [];
-  if (roles.includes('siswa')) scopes.push({ sql: 'student_id = ?', params: [studentIdOf(user)] });
   if (roles.includes('orang_tua')) {
     scopes.push({
       sql: 'student_id IN (SELECT student_id FROM parent_students WHERE parent_id = ?)',
@@ -200,7 +193,6 @@ module.exports = {
   hasAnyRole,
   isTeacher,
   hasFullAccess,
-  studentIdOf,
   studentScope,
   gradeScope,
   attendanceScope,

@@ -415,10 +415,12 @@ import StatusMark from '../../components/ui/StatusMark.vue'
 import { useTeachingStore, type TeachingSlot } from '../../stores/teaching'
 import { useGradeStore } from '../../stores/grade'
 import { useAuthStore } from '../../stores/auth'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const teachingStore = useTeachingStore()
 const gradeStore = useGradeStore()
 const authStore = useAuthStore()
+const confirmStore = useConfirmStore()
 
 const today = new Date().toISOString().split('T')[0]
 const selectedDate = ref(today)
@@ -443,7 +445,7 @@ const emptyCount = computed(
 
 /* ---------------- Waktu & status sesi ---------------- */
 const isAdmin = computed(() => authStore.hasAnyRole(['admin']))
-const isMonitoring = computed(() => authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka']))
+const isMonitoring = computed(() => authStore.hasAnyRole(['admin', 'supervisor']))
 const actionMessage = ref('')
 const teacherFilter = ref('all')
 const statusFilter = ref<'all' | 'submitted' | 'locked' | 'empty'>('all')
@@ -646,7 +648,12 @@ const submitAttendance = async () => {
 
 const unlock = async (slot: TeachingSlot) => {
   const label = `${slot.subject} (${slot.class}) — ${slot.teacher}`
-  if (!window.confirm(`Buka kunci sesi ${label}? Guru dapat mengubah absensi dan nilai lagi.`)) return
+  const confirmed = await confirmStore.ask({
+    title: 'Buka kunci sesi',
+    message: `Buka kunci sesi ${label}? Guru dapat mengubah absensi dan nilai lagi.`,
+    confirmText: 'Buka kunci'
+  })
+  if (!confirmed) return
   if (!slot.sessionId) {
     // Sesi terlewat yang belum pernah dibuat: buat sesi lampau yang langsung
     // terbuka. Hanya admin yang diizinkan oleh backend.

@@ -38,7 +38,7 @@
             <!-- Footer -->
             <div class="px-4 sm:px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3">
               <Button variant="secondary" @click="$emit('close')">{{ cancelText }}</Button>
-              <Button v-if="!hideConfirm" variant="primary" @click="$emit('confirm')">{{ confirmText }}</Button>
+              <Button v-if="!hideConfirm" :variant="confirmVariant" @click="$emit('confirm')">{{ confirmText }}</Button>
             </div>
           </div>
         </div>
@@ -57,6 +57,7 @@ interface Props {
   subtitle?: string
   confirmText?: string
   cancelText?: string
+  confirmVariant?: 'primary' | 'danger'
   hideConfirm?: boolean
   size?: 'md' | 'lg'
   initialFocus?: string
@@ -66,6 +67,7 @@ const props = withDefaults(defineProps<Props>(), {
   isOpen: false,
   confirmText: 'Konfirmasi',
   cancelText: 'Batal',
+  confirmVariant: 'primary',
   hideConfirm: false,
   size: 'md'
 })

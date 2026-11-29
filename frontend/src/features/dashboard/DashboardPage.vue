@@ -312,7 +312,7 @@ const dashboardStore = useDashboardStore()
 const authStore = useAuthStore()
 
 const summary = computed(() => dashboardStore.summary)
-const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua', 'siswa']))
+const isPersonal = computed(() => authStore.hasAnyRole(['orang_tua']))
 const audience = computed(() => summary.value?.audience ?? 'teacher')
 const homeroom = computed(() => authStore.user?.class || '')
 

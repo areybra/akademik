@@ -578,13 +578,17 @@ import Input from '../../components/ui/Input.vue'
 import Pagination from '../../components/ui/Pagination.vue'
 import { sortClassNames } from '../../utils/classes'
 import { useExport } from '../../composables/useExport'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const authStore = useAuthStore()
 const teacherStore = useTeacherStore()
 const relationStore = useRelationStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const uid = useId()
 const canWrite = computed(() => authStore.hasAnyRole(['admin', 'kepala_tu', 'staff_tu']))
-const canExport = computed(() => canWrite.value || authStore.hasAnyRole(['kepala_sekolah', 'waka']))
+const canExport = computed(() => canWrite.value || authStore.hasAnyRole(['supervisor']))
 
 const { exportToCsv } = useExport()
 const exportTeachers = () => {
@@ -838,15 +842,21 @@ const saveTeacher = async () => {
   if (success) {
     closeModal()
   } else {
-    alert(`Gagal menyimpan data guru: ${teacherStore.error}`)
+    toastStore.error(`Gagal menyimpan data guru: ${teacherStore.error}`)
   }
 }
 
 const deleteTeacher = async (id: string) => {
-  if (confirm('Hapus data guru ini?')) {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus guru',
+    message: 'Hapus data guru ini?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     const success = await teacherStore.deleteTeacher(id)
     if (!success) {
-      alert(`Gagal menghapus guru: ${teacherStore.error}`)
+      toastStore.error(`Gagal menghapus guru: ${teacherStore.error}`)
     }
   }
 }
@@ -904,7 +914,7 @@ const onFileChange = (event: any) => {
   if (!file) return
 
   if (!file.name.toLowerCase().endsWith('.csv')) {
-    alert('Hanya file CSV yang diizinkan!')
+    toastStore.warning('Hanya file CSV yang diizinkan!')
     return
   }
 
@@ -994,7 +1004,7 @@ const parseCSV = (content: string) => {
 // Method proses import
 const processImport = async () => {
   if (importPreview.value.length === 0) {
-    alert('Tidak ada data valid yang terdeteksi.')
+    toastStore.warning('Tidak ada data valid yang terdeteksi.')
     return
   }
 
@@ -1011,15 +1021,15 @@ const processImport = async () => {
     const result = await response.json()
 
     if (!response.ok) {
-      alert('Gagal mengimpor data: ' + (result.message || 'Unknown error'))
+      toastStore.error('Gagal mengimpor data: ' + (result.message || 'Unknown error'))
       return
     }
 
     await teacherStore.fetchTeachers()
-    alert('Berhasil mengimpor: ' + (result.message || 'data guru'))
+    toastStore.success('Berhasil mengimpor: ' + (result.message || 'data guru'))
     closeImportModal()
   } catch (err: any) {
-    alert('Gagal mengimpor data: ' + (err?.message || 'Unknown error'))
+    toastStore.error('Gagal mengimpor data: ' + (err?.message || 'Unknown error'))
   }
 }
 
@@ -1029,13 +1039,13 @@ const handleFotoGuruChange = async (event: Event) => {
   if (!file) return
 
   if (!file.type.startsWith('image/')) {
-    alert('Hanya file gambar yang diizinkan.')
+    toastStore.warning('Hanya file gambar yang diizinkan.')
     input.value = ''
     return
   }
 
   if (file.size > 2 * 1024 * 1024) {
-    alert('Ukuran foto melebihi 2MB.')
+    toastStore.warning('Ukuran foto melebihi 2MB.')
     input.value = ''
     return
   }
@@ -1055,10 +1065,10 @@ const handleFotoGuruChange = async (event: Event) => {
     if (response.ok && result.filename) {
       formData.foto_guru = result.filename
     } else {
-      alert('Gagal upload foto: ' + (result.message || 'Unknown error'))
+      toastStore.error('Gagal upload foto: ' + (result.message || 'Unknown error'))
     }
   } catch (error) {
-    alert('Terjadi kesalahan saat upload foto.')
+    toastStore.error('Terjadi kesalahan saat upload foto.')
     console.error('Upload error:', error)
   } finally {
     uploadingFotoGuru.value = false

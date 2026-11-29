@@ -185,6 +185,49 @@ if (!userColumns.includes('active')) {
   db.exec('ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1');
 }
 
+// Migrasi peran: waka + kepala_sekolah disatukan menjadi supervisor, dan akun
+// siswa dihapus permanen karena siswa tidak lagi memakai akun login.
+const MERGED_ROLES = new Map([
+  ['kepala_sekolah', 'supervisor'],
+  ['waka', 'supervisor']
+]);
+const userRoleRows = db.prepare('SELECT id, role, roles, student_id FROM users').all();
+const updateUserRole = db.prepare('UPDATE users SET role = ?, roles = ?, student_id = ? WHERE id = ?');
+const deleteUserNotifications = db.prepare('DELETE FROM notifications WHERE user_id = ?');
+const deleteStudentUser = db.prepare('DELETE FROM users WHERE id = ?');
+const migrateUserRoles = db.transaction(() => {
+  for (const row of userRoleRows) {
+    let roles = [];
+    if (row.roles) {
+      try {
+        const parsed = JSON.parse(row.roles);
+        if (Array.isArray(parsed)) roles = parsed;
+      } catch {}
+    }
+    if (roles.length === 0 && row.role) roles = [row.role];
+
+    const hadStudentRole = row.role === 'siswa' || roles.includes('siswa');
+    let nextRoles = [...new Set(
+      roles
+        .filter((role) => role !== 'siswa')
+        .map((role) => MERGED_ROLES.get(role) || role)
+    )];
+
+    if (hadStudentRole && nextRoles.length === 0) {
+      deleteUserNotifications.run(row.id);
+      deleteStudentUser.run(row.id);
+      continue;
+    }
+
+    let nextPrimary = MERGED_ROLES.get(row.role) || row.role;
+    if (nextPrimary === 'siswa') nextPrimary = nextRoles[0];
+    if (!nextRoles.includes(nextPrimary)) nextRoles = [nextPrimary, ...nextRoles];
+
+    updateUserRole.run(nextPrimary, JSON.stringify(nextRoles), hadStudentRole ? null : row.student_id, row.id);
+  }
+});
+migrateUserRoles();
+
 // Kolom jadwal: hari dan tautan ke akun guru.
 const scheduleColumns = db.prepare('PRAGMA table_info(schedules)').all().map((c) => c.name);
 if (!scheduleColumns.includes('day')) {
@@ -248,23 +291,6 @@ db.exec(`
     AND rowid NOT IN (
       SELECT MIN(rowid) FROM users WHERE student_id IS NOT NULL GROUP BY student_id
     );
-`);
-
-// Backfill: akun siswa ditautkan ke baris students berdasarkan nama yang sama.
-db.exec(`
-  UPDATE users
-  SET student_id = (
-    SELECT s.id FROM students s
-    WHERE s.name = users.name
-      AND NOT EXISTS (
-        SELECT 1 FROM users u2 WHERE u2.student_id = s.id AND u2.id <> users.id
-      )
-    ORDER BY CASE WHEN s.status = 'siswa aktif' THEN 0 ELSE 1 END
-    LIMIT 1
-  )
-  WHERE student_id IS NULL
-    AND role = 'siswa'
-    AND EXISTS (SELECT 1 FROM students s WHERE s.name = users.name)
 `);
 
 // Backfill: jadwal lama yang menyimpan nama guru ditautkan ke akun guru.

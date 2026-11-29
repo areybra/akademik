@@ -251,13 +251,17 @@ import { useFormValidation } from '../../composables/useFormValidation'
 import Button from '../../components/ui/Button.vue'
 import Modal from '../../components/ui/Modal.vue'
 import Input from '../../components/ui/Input.vue'
+import { useToastStore } from '../../stores/toastStore'
+import { useConfirmStore } from '../../stores/confirmStore'
 
 const authStore = useAuthStore()
 const prestasiStore = usePrestasiStore()
+const toastStore = useToastStore()
+const confirmStore = useConfirmStore()
 const uid = useId()
 const { exportToCsv } = useExport()
 
-const canEdit = computed(() => authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka']))
+const canEdit = computed(() => authStore.hasAnyRole(['admin', 'supervisor']))
 const canExport = computed(() => canEdit.value || authStore.hasAnyRole(['kepala_tu', 'staff_tu']))
 
 const kelasFilter = ref('')
@@ -355,15 +359,21 @@ const savePrestasi = async () => {
   if (success) {
     closeModal()
   } else {
-    alert(`Gagal menyimpan prestasi: ${prestasiStore.error}`)
+    toastStore.error(`Gagal menyimpan prestasi: ${prestasiStore.error}`)
   }
 }
 
 const deletePrestasi = async (id: string) => {
-  if (confirm('Konfirmasi: Hapus data prestasi ini secara permanen?')) {
+  const confirmed = await confirmStore.ask({
+    title: 'Hapus prestasi',
+    message: 'Hapus data prestasi ini secara permanen?',
+    confirmText: 'Hapus',
+    danger: true
+  })
+  if (confirmed) {
     const success = await prestasiStore.deletePrestasi(id)
     if (!success) {
-      alert(`Gagal menghapus prestasi: ${prestasiStore.error}`)
+      toastStore.error(`Gagal menghapus prestasi: ${prestasiStore.error}`)
     }
   }
 }

@@ -4,7 +4,7 @@ const db = require('../database');
 const authenticateToken = require('../middleware/auth');
 const authorizeRoles = require('../middleware/roleCheck');
 
-const READ_ROLES = ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'];
+const READ_ROLES = ['admin', 'supervisor', 'kepala_tu', 'staff_tu'];
 const { getRoles } = require('../scope');
 const { normalizeSubject, profileForAccount, subjectsForAccount, canTeachSubject } = require('../lib/capability');
 
@@ -146,7 +146,7 @@ router.get('/teacher-assignments', authenticateToken, authorizeRoles(...READ_ROL
 });
 
 // POST /api/relations/teacher-assignments { teacherEmail, subject, class }
-router.post('/teacher-assignments', authenticateToken, authorizeRoles('admin', 'kepala_sekolah'), (req, res) => {
+router.post('/teacher-assignments', authenticateToken, authorizeRoles('admin', 'supervisor'), (req, res) => {
   const teacherEmail = String(req.body.teacherEmail || '').trim();
   const subject = normalizeSubject(req.body.subject);
   const className = String(req.body.class || '').trim();
@@ -184,7 +184,7 @@ router.post('/teacher-assignments', authenticateToken, authorizeRoles('admin', '
 
 // PUT /api/relations/teacher-assignments/:id { teacherEmail }
 // Ganti guru penanggung jawab, lalu samakan guru pada seluruh jadwal mapel+kelas tersebut.
-router.put('/teacher-assignments/:id', authenticateToken, authorizeRoles('admin', 'kepala_sekolah'), (req, res) => {
+router.put('/teacher-assignments/:id', authenticateToken, authorizeRoles('admin', 'supervisor'), (req, res) => {
   const assignment = db.prepare('SELECT * FROM teacher_assignments WHERE id = ?').get(req.params.id);
   if (!assignment) return res.status(404).json({ message: 'Penugasan tidak ditemukan' });
 
@@ -207,7 +207,7 @@ router.put('/teacher-assignments/:id', authenticateToken, authorizeRoles('admin'
 
 // DELETE /api/relations/teacher-assignments/:id
 // Tanpa force: tolak bila masih ada jadwal. Dengan ?force=1: hapus penugasan beserta jadwalnya.
-router.delete('/teacher-assignments/:id', authenticateToken, authorizeRoles('admin', 'kepala_sekolah'), (req, res) => {
+router.delete('/teacher-assignments/:id', authenticateToken, authorizeRoles('admin', 'supervisor'), (req, res) => {
   const assignment = db.prepare('SELECT * FROM teacher_assignments WHERE id = ?').get(req.params.id);
   if (!assignment) return res.status(404).json({ message: 'Penugasan tidak ditemukan' });
 

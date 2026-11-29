@@ -109,7 +109,7 @@ const lockedSession = (studentId, subject, date) => {
 };
 
 // POST /api/grades/bulk — simpan nilai satu kelas/mapel sekaligus
-router.post('/bulk', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
+router.post('/bulk', authenticateToken, authorizeRoles('admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
   const payload = Array.isArray(req.body.grades) ? req.body.grades : null;
   if (!payload || payload.length === 0) {
     return res.status(400).json({ message: 'Data nilai tidak valid' });
@@ -163,7 +163,7 @@ router.post('/bulk', authenticateToken, authorizeRoles('admin', 'kepala_sekolah'
 });
 
 // POST /api/grades
-router.post('/', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
+router.post('/', authenticateToken, authorizeRoles('admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
   const grade = normalizeGrade(req.body);
   const validationError = validateGrade(grade);
   if (validationError) {
@@ -194,7 +194,7 @@ router.post('/', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'w
 });
 
 // PUT /api/grades/:id
-router.put('/:id', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
+router.put('/:id', authenticateToken, authorizeRoles('admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
   const body = normalizeGrade(req.body);
   const { id } = req.params;
 
@@ -236,7 +236,7 @@ router.put('/:id', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 
 });
 
 // DELETE /api/grades/:id
-router.delete('/:id', authenticateToken, authorizeRoles('admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
+router.delete('/:id', authenticateToken, authorizeRoles('admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'guru'), (req, res) => {
   const existing = db.prepare('SELECT * FROM grades WHERE id = ?').get(req.params.id);
   if (!existing) return res.status(404).json({ message: 'Data nilai tidak ditemukan' });
   if (!canWriteGrade(req.user, existing.student_id, existing.subject)) {

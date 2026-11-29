@@ -193,7 +193,7 @@ watch(() => route.path, () => {
   isMobileMenuOpen.value = false
 })
 
-const ALL_ROLES = ['admin', 'kepala_sekolah', 'waka', 'guru_mapel', 'wali_kelas', 'kepala_tu', 'staff_tu', 'guru', 'siswa', 'orang_tua']
+const ALL_ROLES = ['admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'kepala_tu', 'staff_tu', 'guru', 'orang_tua']
 
 const navigationConfig = [
   {
@@ -219,19 +219,19 @@ const navigationConfig = [
       { 
         label: 'Siswa', 
         path: '/students', 
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>'
       },
       { 
         label: 'Kelas', 
         path: '/classes', 
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>'
       },
       { 
         label: 'Guru', 
         path: '/teachers', 
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>'
       },
     ]
@@ -249,31 +249,31 @@ const navigationConfig = [
         label: 'Mengajar',
         monitorLabel: 'Monitoring Mengajar',
         path: '/teaching',
-        roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'guru_mapel', 'wali_kelas'],
+        roles: ['admin', 'supervisor', 'guru', 'guru_mapel', 'wali_kelas'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422A12.083 12.083 0 0121 17.5M12 14v7m-6.16-10.922A12.083 12.083 0 003 17.5" /></svg>'
       },
       { 
         label: 'Absensi', 
         path: '/attendance', 
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>'
       },
       { 
         label: 'Nilai', 
         path: '/grades', 
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>'
       },
       {
         label: 'Laporan Absensi',
         path: '/attendance',
-        roles: ['siswa', 'orang_tua'],
+        roles: ['orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>'
       },
       {
         label: 'Laporan Nilai',
         path: '/grades',
-        roles: ['siswa', 'orang_tua'],
+        roles: ['orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>'
       },
     ]
@@ -284,13 +284,13 @@ const navigationConfig = [
       {
         label: 'Ekskul',
         path: '/ekskul',
-        roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'wali_kelas', 'siswa', 'orang_tua'],
+        roles: ['admin', 'supervisor', 'guru', 'wali_kelas', 'orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>'
       },
       {
         label: 'Prestasi',
         path: '/prestasi',
-        roles: ['admin', 'kepala_sekolah', 'waka', 'guru', 'wali_kelas', 'siswa', 'orang_tua'],
+        roles: ['admin', 'supervisor', 'guru', 'wali_kelas', 'orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v10a2 2 0 002 2h10a2 2 0 002-2V5m-2 0l3-3m-3 3l3 3" /></svg>'
       },
     ]
@@ -301,7 +301,7 @@ const navigationConfig = [
       {
         label: 'Tagihan',
         path: '/billing',
-        roles: ['admin', 'kepala_sekolah', 'waka', 'kepala_tu', 'staff_tu', 'wali_kelas', 'siswa', 'orang_tua'],
+        roles: ['admin', 'supervisor', 'kepala_tu', 'staff_tu', 'wali_kelas', 'orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 1.343-3 3s1.343 3 3 3 3-1.343 3-3-1.343-3-3-3zm0 10c-4.418 0-8-1.79-8-4V8c0-2.21 3.582-4 8-4s8 1.79 8 4v6c0 2.21-3.582 4-8 4z" /></svg>'  },
     ]
   },
@@ -317,7 +317,7 @@ const navigationConfig = [
       {
         label: 'Profil',
         path: '/profile',
-        roles: ['siswa', 'orang_tua'],
+        roles: ['orang_tua'],
         icon: '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>'
       },
     ]
@@ -325,7 +325,7 @@ const navigationConfig = [
 ]
 
 const isMonitoring = computed(() =>
-  authStore.hasAnyRole(['admin', 'kepala_sekolah', 'waka'] as UserRole[])
+  authStore.hasAnyRole(['admin', 'supervisor'] as UserRole[])
 )
 
 const navigationItems = computed(() => {
