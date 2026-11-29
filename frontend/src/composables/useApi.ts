@@ -29,7 +29,11 @@ export const useApi = () => {
       // Handle 401 Unauthorized globally
       if (response.status === 401) {
         authStore.logout()
-        window.location.href = '/login'
+        // Jangan reload bila sudah di halaman login: reload berulang di sini
+        // membuat form login tidak pernah sempat tampil.
+        if (window.location.pathname !== '/login') {
+          window.location.replace('/login')
+        }
         throw new Error('Sesi telah berakhir, silakan login kembali.')
       }
 

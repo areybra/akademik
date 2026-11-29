@@ -103,12 +103,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import StatusMark from './StatusMark.vue'
 import { useNotificationStore, type AppNotification } from '../../stores/notifications'
+import { useAuthStore } from '../../stores/auth'
 
 const notificationStore = useNotificationStore()
+const authStore = useAuthStore()
 const router = useRouter()
 
 const isOpen = ref(false)
@@ -178,19 +180,47 @@ const handleKeydown = (event: KeyboardEvent) => {
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
-onMounted(() => {
-  document.addEventListener('mousedown', handleOutside)
-  document.addEventListener('keydown', handleKeydown)
+const stopPolling = () => {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
+}
+
+const startPolling = () => {
+  if (pollTimer) return
   notificationStore.load()
   pollTimer = setInterval(() => {
     if (!document.hidden) notificationStore.load()
   }, 60000)
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', handleOutside)
+  document.addEventListener('keydown', handleKeydown)
+  // Hanya panggil API notifikasi bila sudah login. Tanpa ini request 401
+  // memicu redirect dan reload berulang sebelum form login tampil.
+  if (authStore.isAuthenticated) startPolling()
 })
+
+// Ikuti perubahan sesi: mulai polling setelah login, hentikan saat logout.
+watch(
+  () => authStore.isAuthenticated,
+  (isAuthenticated) => {
+    if (isAuthenticated) {
+      startPolling()
+    } else {
+      stopPolling()
+      isOpen.value = false
+      notificationStore.reset()
+    }
+  }
+)
 
 onBeforeUnmount(() => {
   document.removeEventListener('mousedown', handleOutside)
   document.removeEventListener('keydown', handleKeydown)
-  if (pollTimer) clearInterval(pollTimer)
+  stopPolling()
   notificationStore.reset()
 })
 </script>

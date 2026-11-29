@@ -22,6 +22,14 @@ export const useNotificationStore = defineStore('notifications', () => {
   const hasUnread = computed(() => unreadCount.value > 0)
 
   const load = async (limit = 30) => {
+    // Jangan memanggil API tanpa token: 401 memicu redirect dan reload berulang.
+    if (!localStorage.getItem('token')) {
+      items.value = []
+      unreadCount.value = 0
+      error.value = null
+      loading.value = false
+      return
+    }
     loading.value = true
     const { data, error: requestError } = await fetchWithAuth(`/notifications?limit=${limit}`)
     loading.value = false
