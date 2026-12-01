@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-8 pb-16">
+  <div class="space-y-6 pb-10">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -29,7 +29,7 @@
             <select
               :id="uid + '-filter-class'"
               v-model="selectedClassFilter"
-              class="w-full pl-11 pr-5 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+              class="w-full pl-11 pr-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
             >
               <option v-if="!isPersonal" value="">Semua Kelas</option>
               <option v-for="c in classes" :key="c" :value="c">{{ c }}</option>
@@ -65,7 +65,7 @@
     </div>
 
     <!-- Schedule by Classes -->
-    <div class="space-y-10">
+    <div class="space-y-6">
       <div v-if="filteredClasses.length === 0" class="clean-card p-8 text-center">
         <div class="w-16 h-16 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-surface-200">
           <svg class="w-8 h-8 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -87,11 +87,11 @@
             <table class="w-full text-left">
               <thead>
                 <tr class="bg-surface-50 border-b border-surface-200/60">
-                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] w-48">Waktu</th>
-                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Mata Pelajaran</th>
-                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Guru Pengajar</th>
-                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Ruangan</th>
-                  <th v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-right">Aksi</th>
+                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-wider w-48">Waktu</th>
+                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-wider">Mata Pelajaran</th>
+                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-wider">Guru Pengajar</th>
+                  <th class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-wider">Ruangan</th>
+                  <th v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-4 text-[11px] font-black text-surface-500 uppercase tracking-wider text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-surface-100">
@@ -125,8 +125,8 @@
                     </div>
                   </td>
                   <td v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-3 sm:py-4 text-right">
-                    <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
-                      <button @click="openEditModal(slot)" aria-label="Ubah jadwal" class="p-2.5 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all">
+                    <div class="flex justify-end gap-2 opacity-100 translate-x-0 transition-all duration-300 lg:opacity-0 lg:translate-x-2 lg:group-hover:opacity-100 lg:group-hover:translate-x-0">
+                      <button @click="openEditModal(slot)" aria-label="Ubah jadwal" class="p-3 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                         </svg>
@@ -162,7 +162,7 @@
             <select
               :id="uid + '-day'"
               v-model="formData.day"
-              class="w-full px-4 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+              class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
             >
               <option v-for="day in dayOptions" :key="day" :value="day">{{ day }}</option>
             </select>
@@ -172,7 +172,7 @@
             <select
               :id="uid + '-class'"
               v-model="formData.class"
-              class="w-full px-4 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+              class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
               @change="onClassChange"
             >
               <option value="">Pilih Kelas...</option>
@@ -191,7 +191,7 @@
           <select
             :id="uid + '-subject'"
             v-model="formData.subject"
-            class="w-full px-4 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
             @change="onSubjectChange"
           >
             <option value="">Pilih Mapel...</option>
@@ -205,7 +205,7 @@
             :id="uid + '-teacher'"
             v-model="formData.teacherId"
             :disabled="teacherLocked"
-            class="w-full px-4 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer disabled:opacity-70"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer disabled:opacity-70"
           >
             <option value="">Pilih guru pengampu...</option>
             <option v-for="teacher in teacherOptions" :key="teacher.id" :value="teacher.id">
@@ -238,7 +238,7 @@
       @confirm="executeImport"
     >
       <div class="space-y-5">
-        <div class="rounded-2xl border border-surface-200/70 bg-surface-50 p-4 space-y-3">
+        <div class="rounded-xl border border-surface-200/70 bg-surface-50 p-4 space-y-3">
           <p class="text-xs font-semibold text-surface-700">
             Format kolom: Hari, Kelas, Mapel, Jam Mulai, Jam Selesai, Ruangan, Email Guru.
           </p>
@@ -265,14 +265,14 @@
             <select
               :id="uid + '-import-mode'"
               v-model="importMode"
-              class="w-full px-4 py-3 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+              class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
               @change="resetPreview"
             >
               <option value="merge">Gabung dengan jadwal yang ada</option>
               <option value="replace">Ganti seluruh jadwal</option>
             </select>
           </div>
-          <label class="flex items-start gap-2 rounded-2xl border border-surface-200/70 bg-surface-50 px-4 py-3 text-xs font-semibold text-surface-700">
+          <label class="flex items-start gap-2 rounded-xl border border-surface-200/70 bg-surface-50 px-4 py-3 text-xs font-semibold text-surface-700">
             <input v-model="syncAssignments" type="checkbox" class="mt-0.5" @change="resetPreview" />
             <span>Selaraskan guru penugasan bila berbeda dengan file</span>
           </label>

@@ -81,7 +81,7 @@ module.exports = {
         DEFAULT: withAlpha('--panel'),
       },
       fontFamily: {
-        sans: ['Inter', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         'subtle': '0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03)',
@@ -92,6 +92,11 @@ module.exports = {
         'button': '0.5rem', // 8px
         'card': '0.75rem',  // 12px
         'modal': '1rem',    // 16px
+      },
+      // Tracking label mikro diturunkan agar tidak menjadi tic template.
+      letterSpacing: {
+        wider: '0.04em',
+        widest: '0.06em',
       }
     },
   },

@@ -2,7 +2,7 @@
   <div ref="rootEl" class="relative">
     <button
       type="button"
-      class="relative p-2 text-slate-500 hover:text-slate-700 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      class="relative p-3 text-slate-500 hover:text-slate-700 transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       :aria-label="ariaLabel"
       :aria-expanded="isOpen"
       aria-haspopup="dialog"
@@ -27,7 +27,7 @@
 
     <div
       v-if="isOpen"
-      class="absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl border border-line bg-panel shadow-xl z-50 overflow-hidden"
+      class="absolute right-0 mt-2 w-[min(22rem,calc(100vw-1.5rem))] rounded-xl border border-line bg-panel shadow-xl z-50 overflow-hidden"
       role="dialog"
       aria-label="Daftar notifikasi"
     >

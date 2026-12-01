@@ -1,10 +1,12 @@
 <template>
-  <div class="flex h-screen bg-canvas overflow-hidden">
+  <div class="flex app-viewport bg-canvas overflow-hidden">
     <!-- Overlay for mobile -->
-    <div v-if="isMobileMenuOpen" class="fixed inset-0 bg-black/50 z-40 lg:hidden" @click="isMobileMenuOpen = false"></div>
+    <div v-if="isMobileMenuOpen" class="fixed inset-0 bg-black/50 z-40 lg:hidden" aria-hidden="true" @click="closeMobileMenu()"></div>
     
     <!-- Sidebar -->
     <aside
+      id="app-sidebar"
+      :inert="isMobile && !isMobileMenuOpen"
       class="w-64 flex flex-col h-full bg-sidebar border-r border-sidebar-border z-50 transition-all duration-300 fixed lg:static inset-y-0 left-0 overflow-hidden"
       :class="[
         isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64',
@@ -27,10 +29,11 @@
           Akademik <span class="text-sidebar-accent">SMK</span>
         </span>
         <button
+          ref="closeButtonRef"
           type="button"
-          class="ml-auto p-1.5 text-sidebar-muted hover:text-sidebar-ink hover:bg-sidebar-hover rounded-lg lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="ml-auto p-3 text-sidebar-muted hover:text-sidebar-ink hover:bg-sidebar-hover rounded-lg lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label="Tutup menu navigasi"
-          @click="isMobileMenuOpen = false"
+          @click="closeMobileMenu()"
         >
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -66,7 +69,7 @@
             :title="isSidebarCollapsed ? item.label : undefined"
             :aria-label="item.label"
             :aria-current="isActive(item.path) ? 'page' : undefined"
-            @click="isMobileMenuOpen = false"
+            @click="closeMobileMenu(false)"
           >
             <div class="w-5 h-5 shrink-0" v-html="item.icon"></div>
             <span :class="isSidebarCollapsed ? 'lg:hidden' : ''">{{ item.label }}</span>
@@ -119,7 +122,7 @@
         <div class="flex items-center gap-4 min-w-0">
           <button
             @click="toggleSidebar"
-            class="hidden lg:inline-flex p-2 shrink-0 text-slate-500 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="hidden lg:inline-flex p-3 shrink-0 text-slate-500 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :aria-label="isSidebarCollapsed ? 'Tampilkan sidebar' : 'Sembunyikan sidebar'"
             :aria-expanded="!isSidebarCollapsed"
             :title="isSidebarCollapsed ? 'Tampilkan sidebar (Ctrl+B)' : 'Sembunyikan sidebar (Ctrl+B)'"
@@ -129,7 +132,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v16" />
             </svg>
           </button>
-          <button @click="isMobileMenuOpen = true" aria-label="Buka menu navigasi" class="lg:hidden p-2 shrink-0 text-slate-500 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <button ref="menuButtonRef" @click="openMobileMenu" :aria-expanded="isMobileMenuOpen" aria-controls="app-sidebar" aria-label="Buka menu navigasi" class="lg:hidden p-2.5 shrink-0 text-slate-500 hover:bg-slate-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
              </svg>
@@ -155,7 +158,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 import ThemeSwitcher from '../ui/ThemeSwitcher.vue'
@@ -167,6 +170,26 @@ const route = useRoute()
 const router = useRouter()
 
 const isMobileMenuOpen = ref(false)
+const menuButtonRef = ref<HTMLButtonElement | null>(null)
+const closeButtonRef = ref<HTMLButtonElement | null>(null)
+const isMobile = ref(false)
+let mobileQuery: MediaQueryList | null = null
+
+const syncMobile = () => {
+  isMobile.value = mobileQuery?.matches ?? false
+  if (!isMobile.value) isMobileMenuOpen.value = false
+}
+
+const openMobileMenu = () => {
+  isMobileMenuOpen.value = true
+  nextTick(() => closeButtonRef.value?.focus())
+}
+
+const closeMobileMenu = (restoreFocus = true) => {
+  if (!isMobileMenuOpen.value) return
+  isMobileMenuOpen.value = false
+  if (restoreFocus) nextTick(() => menuButtonRef.value?.focus())
+}
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed'
 const isSidebarCollapsed = ref(localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1')
@@ -180,17 +203,31 @@ const toggleSidebar = () => {
 }
 
 const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isMobileMenuOpen.value) {
+    event.preventDefault()
+    closeMobileMenu()
+    return
+  }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
     event.preventDefault()
     toggleSidebar()
   }
 }
 
-onMounted(() => window.addEventListener('keydown', handleKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', handleKeydown))
+onMounted(() => {
+  mobileQuery = window.matchMedia('(max-width: 1023px)')
+  syncMobile()
+  mobileQuery.addEventListener('change', syncMobile)
+  window.addEventListener('keydown', handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  mobileQuery?.removeEventListener('change', syncMobile)
+  window.removeEventListener('keydown', handleKeydown)
+})
 
 watch(() => route.path, () => {
-  isMobileMenuOpen.value = false
+  closeMobileMenu(false)
 })
 
 const ALL_ROLES = ['admin', 'supervisor', 'guru_mapel', 'wali_kelas', 'kepala_tu', 'staff_tu', 'guru', 'orang_tua']

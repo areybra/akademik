@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 pb-20 max-w-3xl">
+  <div class="space-y-6 pb-10 max-w-3xl">
     <div>
       <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Pengaturan</h1>
       <p class="text-sm text-slate-500 mt-0.5">Kelola konfigurasi sistem yang tampil untuk pengguna.</p>

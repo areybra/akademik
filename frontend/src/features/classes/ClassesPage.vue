@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 pb-20">
+  <div class="space-y-6 pb-10">
     <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>

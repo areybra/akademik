@@ -1,7 +1,7 @@
 <template>
   <div>
   <!-- ================= ORANG TUA / SISWA ================= -->
-  <div v-if="isPersonal" class="space-y-6 pb-16">
+  <div v-if="isPersonal" class="space-y-6 pb-10">
     <div>
       <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Tagihan</h1>
       <p class="text-sm text-slate-500 mt-1">Sisa tagihan dan riwayat pembayaran.</p>
@@ -22,11 +22,11 @@
       </button>
     </div>
 
-    <section class="rounded-card border p-5 sm:p-6" :class="personalOutstanding > 0 ? 'border-amber-200 bg-amber-50/70' : 'border-emerald-200 bg-emerald-50/70'">
-      <p class="text-[10px] font-bold uppercase tracking-[0.2em]" :class="personalOutstanding > 0 ? 'text-amber-700' : 'text-emerald-700'">
+    <section class="rounded-card border p-4 sm:p-5" :class="personalOutstanding > 0 ? 'border-amber-200 bg-amber-50/70' : 'border-emerald-200 bg-emerald-50/70'">
+      <p class="text-[10px] font-bold uppercase tracking-wider" :class="personalOutstanding > 0 ? 'text-amber-700' : 'text-emerald-700'">
         {{ personalOutstanding > 0 ? 'Sisa tagihan' : 'Pembayaran' }}
       </p>
-      <p class="mt-2 text-3xl font-bold tabular-nums" :class="personalOutstanding > 0 ? 'text-amber-800' : 'text-emerald-800'">
+      <p class="mt-2 text-2xl sm:text-3xl font-bold tabular-nums" :class="personalOutstanding > 0 ? 'text-amber-800' : 'text-emerald-800'">
         {{ personalOutstanding > 0 ? `Rp ${formatCurrency(personalOutstanding)}` : 'Lunas' }}
       </p>
       <p class="mt-1 text-sm" :class="personalOutstanding > 0 ? 'text-amber-700' : 'text-emerald-700'">
@@ -62,7 +62,7 @@
     </section>
   </div>
 
-  <div v-else class="space-y-6 sm:space-y-8 pb-16">
+  <div v-else class="space-y-6 pb-10">
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Tagihan SPP / Triwulan</h1>
@@ -135,15 +135,15 @@
 
             <div class="mt-6 flex flex-wrap gap-3">
               <div class="flex-1 basis-40 rounded-3xl bg-slate-50 p-4">
-                <p class="text-[11px] text-slate-500 uppercase tracking-[0.2em]">Status</p>
+                <p class="text-[11px] text-slate-500 uppercase tracking-wider">Status</p>
                 <p class="text-sm font-semibold mt-2" :class="statusClass(bill.status)">{{ statusLabel(bill.status) }}</p>
               </div>
               <div class="flex-1 basis-40 rounded-3xl bg-slate-50 p-4">
-                <p class="text-[11px] text-slate-500 uppercase tracking-[0.2em]">Dibuat</p>
+                <p class="text-[11px] text-slate-500 uppercase tracking-wider">Dibuat</p>
                 <p class="text-sm font-semibold mt-2 tabular-nums">{{ formatDate(bill.createdAt) }}</p>
               </div>
               <div class="flex-1 basis-40 rounded-3xl bg-slate-50 p-4">
-                <p class="text-[11px] text-slate-500 uppercase tracking-[0.2em]">Terakhir</p>
+                <p class="text-[11px] text-slate-500 uppercase tracking-wider">Terakhir</p>
                 <p class="text-sm font-semibold mt-2 tabular-nums">{{ formatDate(bill.updatedAt) }}</p>
               </div>
             </div>
@@ -207,7 +207,7 @@
         <label :for="uid + '-student'" class="block text-sm font-semibold text-slate-700">Siswa</label>
         <select :id="uid + '-student'" v-model="createForm.studentId" class="clean-input w-full">
           <option value="" disabled>Pilih siswa</option>
-          <option v-for="student in studentOptions" :key="student.id" :value="student.id">{{ student.name }} — {{ student.class }}</option>
+          <option v-for="student in studentOptions" :key="student.id" :value="student.id">{{ student.name }} · {{ student.class }}</option>
         </select>
 
         <Input v-model="createForm.period" label="Periode" placeholder="Contoh: Triwulan 1 / Juli - September" />

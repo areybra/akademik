@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isPersonal" class="space-y-6 pb-16">
+  <div v-if="isPersonal" class="space-y-6 pb-10">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Nilai</h1>
@@ -62,7 +62,7 @@
   </div>
 
   <!-- ================= STAF / GURU ================= -->
-  <div v-else class="space-y-8 pb-16">
+  <div v-else class="space-y-6 pb-10">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manajemen Nilai</h1>
@@ -260,7 +260,7 @@ const personalAverage = computed(() => {
 const formatScore = (value: number) => (Number(value) || 0).toFixed(1).replace('.', ',')
 
 const formatDate = (value: string | null) =>
-  value ? new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+  value ? new Date(`${value}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
 
 const predicateMeta = (score: number) => {
   if (score >= 90) return { label: 'Sangat baik', badge: 'bg-emerald-50 text-emerald-700 border border-emerald-100', bar: 'bg-emerald-500' }

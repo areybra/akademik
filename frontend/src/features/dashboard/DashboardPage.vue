@@ -67,7 +67,7 @@
 
         <div class="mt-3 flex items-end justify-between gap-3">
           <p class="text-[11px] font-medium text-slate-500 truncate" :title="stat.hint">{{ stat.hint }}</p>
-          <div v-if="stat.sparkline.length > 1" class="w-20 shrink-0">
+          <div v-if="stat.sparkline.length > 1" class="hidden sm:block w-20 shrink-0">
             <Sparkline :values="stat.sparkline" :color="stat.sparkColor" :height="28" />
           </div>
         </div>
@@ -277,7 +277,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-slate-800 truncate">{{ row.name }}</p>
-              <p class="text-[10px] text-slate-500 truncate">{{ row.class || '—' }}</p>
+              <p class="text-[10px] text-slate-500 truncate">{{ row.class || '-' }}</p>
             </div>
             <span class="text-xs font-bold text-slate-800 tabular-nums">{{ formatScore(row.average) }}</span>
           </li>

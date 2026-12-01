@@ -1,9 +1,9 @@
 <template>
-  <div class="space-y-5 pb-10">
+  <div class="space-y-6 pb-10">
     <!-- Header -->
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div>
-        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">{{ greeting }}</p>
+        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ greeting }}</p>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-1">
           {{ authStore.user?.name }}
         </h1>
@@ -94,30 +94,30 @@
       <!-- ================= RINGKASAN ================= -->
       <template v-if="activeTab === 'ringkasan'">
         <!-- Status hari ini -->
-        <section class="rounded-card border p-5 sm:p-6" :class="statusMeta.card">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex items-start gap-4">
-              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-panel/70" :class="statusMeta.icon">
-                <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <section class="rounded-card border p-4 sm:p-5" :class="statusMeta.card">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-start gap-3">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-panel/70" :class="statusMeta.icon">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="statusMeta.path" />
                 </svg>
               </div>
               <div class="min-w-0">
-                <p class="text-[10px] font-bold uppercase tracking-[0.2em] opacity-70">{{ selected.profile.name }}</p>
-                <h2 class="mt-1 text-xl sm:text-2xl font-bold tracking-tight">{{ statusMeta.label }}</h2>
+                <p class="text-[10px] font-bold uppercase tracking-wider opacity-70">{{ selected.profile.name }}</p>
+                <h2 class="mt-1 text-lg sm:text-xl font-bold tracking-tight">{{ statusMeta.label }}</h2>
                 <p class="mt-1 text-sm opacity-80">{{ statusMeta.detail }}</p>
               </div>
             </div>
             <div class="sm:text-right">
-              <p class="text-[10px] font-bold uppercase tracking-[0.15em] opacity-70">Kehadiran 30 hari</p>
-              <p class="text-2xl font-bold tabular-nums">{{ selected.attendance.rate }}%</p>
+              <p class="text-[10px] font-bold uppercase tracking-wide opacity-70">Kehadiran 30 hari</p>
+              <p class="text-xl sm:text-2xl font-bold tabular-nums">{{ selected.attendance.rate }}%</p>
               <p class="text-xs opacity-80">{{ selected.attendance.counts.hadir }} dari {{ selected.attendance.counts.total }} hari</p>
             </div>
           </div>
         </section>
 
         <!-- Tiga kartu ringkas -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             type="button"
             class="clean-card p-4 text-left transition-colors hover:border-indigo-300"
@@ -255,7 +255,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <p class="text-xs font-bold text-slate-800">{{ item.juara }} — {{ item.kategori }}</p>
+                  <p class="text-xs font-bold text-slate-800">{{ item.juara }} · {{ item.kategori }}</p>
                   <p class="truncate text-[10px] text-slate-500">{{ item.event }} · {{ item.tahun }}</p>
                 </div>
               </li>

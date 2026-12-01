@@ -12,7 +12,7 @@
         <span class="sr-only">Data per halaman</span>
         <select
           :value="pageSize"
-          class="px-2.5 py-1.5 pr-7 bg-panel border border-slate-300 rounded-lg text-xs font-bold text-slate-600 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:border-indigo-500 transition-all"
+          class="px-2.5 py-2.5 lg:py-1.5 pr-7 bg-panel border border-slate-300 rounded-lg text-xs font-bold text-slate-600 appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:border-indigo-500 transition-all"
           @change="onPageSizeChange"
         >
           <option v-for="size in pageSizeOptions" :key="size" :value="size">{{ size }} / halaman</option>
@@ -23,7 +23,7 @@
     <nav class="flex items-center gap-1" aria-label="Navigasi halaman">
       <button
         type="button"
-        class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-500"
+        class="p-3.5 lg:p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-500"
         :disabled="page <= 1"
         aria-label="Halaman sebelumnya"
         @click="goTo(page - 1)"
@@ -38,7 +38,7 @@
         <button
           v-else
           type="button"
-          class="min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold tabular-nums transition-colors"
+          class="min-w-[44px] h-11 lg:min-w-[32px] lg:h-8 px-2 rounded-lg text-xs font-bold tabular-nums transition-colors"
           :class="item === page
             ? 'bg-cta text-cta-ink shadow-sm'
             : 'text-slate-500 hover:text-indigo-600 hover:bg-indigo-50'"
@@ -51,7 +51,7 @@
 
       <button
         type="button"
-        class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-500"
+        class="p-3.5 lg:p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-500"
         :disabled="page >= totalPages"
         aria-label="Halaman berikutnya"
         @click="goTo(page + 1)"

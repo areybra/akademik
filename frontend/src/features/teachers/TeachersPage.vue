@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 pb-20">
+  <div class="space-y-6 pb-10">
     <!-- Page Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -397,17 +397,17 @@
       @close="closeDetail"
     >
       <div v-if="detailTeacher" class="space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-5 bg-slate-50 rounded-2xl border border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-5 bg-slate-50 rounded-xl border border-slate-100">
           <img
             v-if="detailTeacher.foto_guru && !failedPhotos[detailTeacher.id]"
             :src="photoUrl(detailTeacher.foto_guru)"
             :alt="'Foto ' + detailTeacher.name"
-            class="w-24 aspect-[4/6] rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0"
+            class="w-24 aspect-[4/6] rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0"
             @error="markPhotoFailed(detailTeacher.id)"
           />
           <div
             v-else
-            class="w-24 aspect-[4/6] rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-2xl font-black uppercase shrink-0"
+            class="w-24 aspect-[4/6] rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center text-2xl font-black uppercase shrink-0"
           >
             {{ initials(detailTeacher.name) }}
           </div>
@@ -485,7 +485,7 @@
     >
       <div class="space-y-5">
         <!-- STEP 1: Keterangan (paling atas) -->
-        <div class="p-5 bg-amber-50 border border-amber-100 rounded-2xl">
+        <div class="p-5 bg-amber-50 border border-amber-100 rounded-xl">
           <div class="flex items-center gap-2 mb-3">
             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-solid-amber text-white text-xs font-black">1</span>
             <p class="text-sm font-black text-amber-900">Petunjuk Pengisian</p>
@@ -505,7 +505,7 @@
         </div>
 
         <!-- STEP 2: Unduh Template CSV (tengah) -->
-        <div class="p-5 bg-emerald-50 border border-emerald-100 rounded-2xl">
+        <div class="p-5 bg-emerald-50 border border-emerald-100 rounded-xl">
           <div class="flex items-center gap-2 mb-3">
             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-solid-emerald text-white text-xs font-black">2</span>
             <p class="text-sm font-black text-emerald-900">Unduh Template CSV</p>
@@ -520,7 +520,7 @@
         </div>
 
         <!-- STEP 3: Unggah File (paling bawah) -->
-        <div class="p-5 bg-indigo-50/70 border border-indigo-100 rounded-2xl">
+        <div class="p-5 bg-indigo-50/70 border border-indigo-100 rounded-xl">
           <div class="flex items-center gap-2 mb-3">
             <span class="flex items-center justify-center w-6 h-6 rounded-full bg-cta text-cta-ink text-xs font-black">3</span>
             <p class="text-sm font-black text-indigo-900">Unggah File CSV</p>
@@ -636,7 +636,7 @@ const markPhotoFailed = (id: string) => {
   failedPhotos[id] = true
 }
 
-const display = (value?: string | null) => (value && String(value).trim() !== '' ? value : '—')
+const display = (value?: string | null) => (value && String(value).trim() !== '' ? value : '-')
 
 const uniqueSubjects = computed(() => {
   const subs = new Set<string>()

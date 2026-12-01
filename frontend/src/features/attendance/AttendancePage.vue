@@ -1,5 +1,5 @@
 <template>
-  <div v-if="isPersonal" class="space-y-6 pb-16">
+  <div v-if="isPersonal" class="space-y-6 pb-10">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Kehadiran</h1>
@@ -86,7 +86,7 @@
   </div>
 
   <!-- ================= STAF / GURU ================= -->
-  <div v-else class="space-y-8 pb-16">
+  <div v-else class="space-y-6 pb-10">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Presensi Kehadiran</h1>

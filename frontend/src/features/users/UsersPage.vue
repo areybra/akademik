@@ -203,7 +203,7 @@ const relationLabel = (user: User) => {
     parts.push(`Data guru: ${user.teacher_name || 'belum tertaut'}`)
   }
   if (user.assignments) parts.push(`Mapel: ${user.assignments}`)
-  return parts.length > 0 ? parts.join(' · ') : '—'
+  return parts.length > 0 ? parts.join(' · ') : '-'
 }
 
 const filteredUsers = computed(() => {

@@ -1,44 +1,43 @@
 <template>
-  <div class="space-y-10 pb-20">
+  <div class="space-y-6 pb-10">
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manajemen Ekskul</h1>
-        <p class="text-surface-500 mt-1 flex items-center gap-2 font-medium">
-          <span class="flex h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <p class="text-surface-500 mt-1 font-medium">
           {{ ekskulStore.ekskuls.length }} Ekstrakurikuler terdaftar
         </p>
       </div>
       <div class="flex gap-3">
-        <Button v-if="canEdit" variant="primary" size="lg" class="no-print" @click="openAddModal">
+        <Button v-if="canEdit" variant="primary" size="md" class="no-print" @click="openAddModal">
           <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
           Tambah Ekskul
         </Button>
-        <Button v-if="canExport" variant="outline" size="lg" class="no-print" @click="exportEkskul">Ekspor CSV</Button>
+        <Button v-if="canExport" variant="outline" size="md" class="no-print" @click="exportEkskul">Ekspor CSV</Button>
       </div>
     </div>
 
     <!-- Empty State -->
-    <div v-if="ekskulStore.ekskuls.length === 0" class="premium-card p-6 sm:p-10 text-center">
-      <div class="w-20 h-20 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-6 border border-surface-200">
-        <svg class="w-10 h-10 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div v-if="ekskulStore.ekskuls.length === 0" class="premium-card p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-surface-200">
+        <svg class="w-7 h-7 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
-      <h3 class="text-2xl font-black text-surface-900 tracking-tight">Belum Ada Ekskul</h3>
+      <h3 class="text-lg font-bold text-surface-900 tracking-tight">Belum Ada Ekskul</h3>
       <p class="text-surface-500 mt-2 font-medium">Tambah data ekstrakurikuler terlebih dahulu.</p>
     </div>
 
     <!-- List Cards -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       <div
         v-for="ekskul in ekskulStore.ekskuls"
         :key="ekskul.id"
-        class="premium-card p-4 sm:p-6 flex flex-col"
+        class="premium-card p-4 sm:p-5 flex flex-col group"
       >
-        <h3 class="font-black text-surface-900 text-base tracking-tight leading-tight max-w-xs truncate">
+        <h3 class="font-bold text-surface-900 text-sm tracking-tight leading-tight max-w-xs truncate">
           {{ ekskul.nama }}
         </h3>
         <div class="mt-2 flex items-center gap-1.5">
@@ -57,10 +56,10 @@
             {{ ekskul.deskripsi || '-' }}
           </p>
         </div>
-        <div v-if="canEdit" class="mt-3 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+        <div v-if="canEdit" class="mt-3 flex justify-end gap-2 opacity-100 translate-x-0 transition-all duration-300 lg:opacity-0 lg:translate-x-2 lg:group-hover:opacity-100 lg:group-hover:translate-x-0">
           <button
             @click="openEditModal(ekskul)"
-            class="p-2 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
+            class="p-3 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
             title="Ubah Ekskul"
             aria-label="Ubah data ekskul"
           >
@@ -122,7 +121,7 @@
             :id="uid + '-desc-add'"
             v-model="formData.deskripsi"
             rows="4"
-            class="w-full px-5 py-4 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-medium focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-medium focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all"
             placeholder="Deskripsi singkat kegiatan ekstrakurikuler"
           ></textarea>
           <p v-if="formErrors.deskripsi" class="mt-1.5 text-xs font-semibold text-rose-600 uppercase tracking-wider">
@@ -172,7 +171,7 @@
             :id="uid + '-desc-edit'"
             v-model="formData.deskripsi"
             rows="4"
-            class="w-full px-5 py-4 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-medium focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-medium focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all"
             placeholder="Deskripsi singkat kegiatan ekstrakurikuler"
           ></textarea>
           <p v-if="formErrors.deskripsi" class="mt-1.5 text-xs font-semibold text-rose-600 uppercase tracking-wider">

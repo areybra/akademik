@@ -18,7 +18,7 @@
         v-model="form.parentEmail"
         class="w-full rounded-xl border border-line bg-panel px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-ring"
       >
-        <option value="">— Pilih akun orang tua —</option>
+        <option value="">Pilih akun orang tua</option>
         <option v-for="parent in relationStore.parentAccounts" :key="parent.id" :value="parent.email">
           {{ parent.name }} · {{ parent.email }}
         </option>
@@ -33,7 +33,7 @@
         v-model="form.studentId"
         class="w-full rounded-xl border border-line bg-panel px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-ring"
       >
-        <option value="">— Pilih siswa —</option>
+        <option value="">Pilih siswa</option>
         <option v-for="student in studentStore.students" :key="student.id" :value="student.id">
           {{ student.name }} · {{ student.class }}
         </option>

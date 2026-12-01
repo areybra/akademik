@@ -62,7 +62,7 @@
   --sky-900: 8 47 73;
   --sky-950: 3 26 43;
 
-  /* Warna aksi destruktif (tombol hapus) — sama di semua tema. */
+  /* Warna aksi destruktif (tombol hapus), sama di semua tema. */
   --danger: 190 18 60;
   --danger-hover: 159 18 57;
   --danger-ink: 255 255 255;

@@ -36,7 +36,7 @@ export const formatDateShort = (iso: string) => {
 }
 
 export const formatDateTime = (date: Date | null) => {
-  if (!date) return '—'
+  if (!date) return '-'
   return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!route.meta.layout || route.meta.layout !== 'auth'" class="min-h-screen">
+  <div v-if="!route.meta.layout || route.meta.layout !== 'auth'" class="app-viewport-min">
     <AppLayout>
       <router-view v-slot="{ Component, route: currentRoute }">
         <transition name="fade" mode="out-in">
@@ -10,7 +10,7 @@
       </router-view>
     </AppLayout>
   </div>
-  <div v-else class="min-h-screen">
+  <div v-else class="app-viewport-min">
     <router-view v-slot="{ Component, route: currentRoute }">
       <transition name="fade" mode="out-in">
         <div :key="currentRoute.path" class="min-h-full">

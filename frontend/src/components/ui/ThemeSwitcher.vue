@@ -22,7 +22,7 @@
   <div v-else ref="rootRef" class="relative">
     <button
       type="button"
-      class="inline-flex items-center justify-center gap-2 p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      class="inline-flex items-center justify-center gap-2 p-3 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       :aria-label="`Ganti tema tampilan (aktif: ${activeTheme.name})`"
       aria-haspopup="true"
       :aria-expanded="isOpen"

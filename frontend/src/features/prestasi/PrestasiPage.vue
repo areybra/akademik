@@ -1,27 +1,26 @@
 <template>
-  <div class="space-y-10 pb-16">
+  <div class="space-y-6 pb-10">
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manajemen Prestasi</h1>
-        <p class="text-surface-500 mt-1 flex items-center gap-2 font-medium">
-          <span class="flex h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <p class="text-surface-500 mt-1 font-medium">
           Rekap prestasi siswa di bidang non-akademik
         </p>
       </div>
       <div class="flex gap-3">
-        <Button v-if="canEdit" variant="primary" size="lg" class="no-print" @click="openAddModal">
+        <Button v-if="canEdit" variant="primary" size="md" class="no-print" @click="openAddModal">
           <svg class="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
           </svg>
           Tambah Prestasi
         </Button>
-        <Button v-if="canExport" variant="outline" size="lg" class="no-print" @click="exportPrestasi">Ekspor CSV</Button>
+        <Button v-if="canExport" variant="outline" size="md" class="no-print" @click="exportPrestasi">Ekspor CSV</Button>
       </div>
     </div>
 
     <!-- Filters Bar -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-end premium-card p-4 sm:p-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 items-end premium-card p-4">
       <div>
         <label :for="uid + '-kelas'" class="block text-[11px] font-black text-surface-500 uppercase tracking-widest mb-2 px-1">
           Kelas
@@ -29,7 +28,7 @@
         <select
           :id="uid + '-kelas'"
           v-model="kelasFilter"
-          class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+          class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-sm text-surface-900 font-semibold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
         >
           <option value="">Semua Kelas</option>
           <option v-for="k in kelasOptions" :key="k" :value="k">{{ k }}</option>
@@ -42,7 +41,7 @@
         <select
           :id="uid + '-juara-filter'"
           v-model="juaraFilter"
-          class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+          class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-sm text-surface-900 font-semibold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
         >
           <option value="">Semua Juara</option>
           <option v-for="j in juaraOptions" :key="j" :value="j">{{ j }}</option>
@@ -55,7 +54,7 @@
         <select
           :id="uid + '-tahun'"
           v-model="tahunFilter"
-          class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+          class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-sm text-surface-900 font-semibold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
         >
           <option value="">Semua Tahun</option>
           <option v-for="t in tahunOptions" :key="t" :value="t">{{ t }}</option>
@@ -64,13 +63,13 @@
     </div>
 
     <!-- Empty State -->
-    <div v-if="filteredPrestasis.length === 0" class="premium-card p-6 sm:p-10 text-center">
-      <div class="w-20 h-20 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-6 border border-surface-200">
-        <svg class="w-10 h-10 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <div v-if="filteredPrestasis.length === 0" class="premium-card p-6 sm:p-8 text-center">
+      <div class="w-14 h-14 bg-surface-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-surface-200">
+        <svg class="w-7 h-7 text-surface-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5v10a2 2 0 002 2h10a2 2 0 002-2V5m-2 0l3-3m-3 3l3 3" />
         </svg>
       </div>
-      <h3 class="text-2xl font-black text-surface-900 tracking-tight">Data Tidak Ditemukan</h3>
+      <h3 class="text-lg font-bold text-surface-900 tracking-tight">Data Tidak Ditemukan</h3>
       <p class="text-surface-500 mt-2 font-medium">Sesuaikan filter kelas, juara, atau tahun.</p>
     </div>
 
@@ -86,13 +85,13 @@
         <table class="w-full text-left">
           <thead>
             <tr class="bg-surface-50 border-b border-surface-200/60">
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Siswa</th>
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-center tabular-nums">Kelas</th>
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Kategori</th>
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-center">Juara</th>
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Event</th>
-              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-center tabular-nums">Tahun</th>
-              <th v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-right">Aksi</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider">Siswa</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-center tabular-nums">Kelas</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider">Kategori</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-center">Juara</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider">Event</th>
+              <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-center tabular-nums">Tahun</th>
+              <th v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-surface-100">
@@ -126,10 +125,10 @@
                 {{ prestasi.tahun }}
               </td>
               <td v-if="canEdit" class="px-4 sm:px-6 lg:px-8 py-3 sm:py-4 text-right">
-                <div class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                <div class="flex justify-end gap-2 opacity-100 translate-x-0 transition-all duration-300 lg:opacity-0 lg:translate-x-2 lg:group-hover:opacity-100 lg:group-hover:translate-x-0">
                   <button
                     @click="openEditModal(prestasi)"
-                    class="p-2.5 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
+                    class="p-3 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
                     title="Ubah Prestasi"
                     aria-label="Ubah data prestasi"
                   >
@@ -210,7 +209,7 @@
             <select
               :id="uid + '-juara'"
               v-model="formData.juara"
-              class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+              class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-sm text-surface-900 font-semibold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
               required
             >
               <option value="Juara 1">Juara 1</option>

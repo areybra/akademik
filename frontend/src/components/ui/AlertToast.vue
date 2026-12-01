@@ -46,15 +46,26 @@ const toastStore = useToastStore();
 <style scoped>
 .toast-container {
   position: fixed;
-  top: 24px;
-  right: 24px;
+  top: 16px;
+  left: 16px;
+  right: 16px;
   z-index: 2000;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  width: 100%;
+  width: auto;
   max-width: 350px;
+  margin-left: auto;
   pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .toast-container {
+    top: 24px;
+    left: auto;
+    right: 24px;
+    width: 100%;
+  }
 }
 
 .toast-alert {
@@ -100,16 +111,27 @@ const toastStore = useToastStore();
 .toast-close {
   background: none;
   border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px -8px 0;
   font-size: 1.25rem;
   color: rgb(var(--muted));
   cursor: pointer;
-  padding: 0 4px;
+  border-radius: 8px;
   line-height: 1;
   transition: color 0.15s ease;
 }
 
 .toast-close:hover {
   color: rgb(var(--ink));
+}
+
+.toast-close:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(var(--panel)), 0 0 0 4px rgb(var(--ring));
 }
 
 /* Slide animation */

@@ -1,11 +1,10 @@
 <template>
-  <div class="space-y-10 pb-20">
+  <div class="space-y-6 pb-10">
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Manajemen Siswa</h1>
-        <p class="text-surface-500 mt-1 flex items-center gap-2 font-medium">
-          <span class="flex h-2 w-2 rounded-full bg-brand-500 animate-pulse"></span>
+        <p class="text-surface-500 mt-1 font-medium">
           {{ filteredStudentsList.length }} Siswa terverifikasi dalam database
         </p>
       </div>
@@ -71,7 +70,7 @@
           <select
             :id="uid + '-level-filter'"
             v-model="levelFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Tingkat</option>
             <option v-for="l in allLevels" :key="l" :value="l">Kelas {{ l }}</option>
@@ -84,7 +83,7 @@
           <select
             :id="uid + '-major-filter'"
             v-model="majorFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Jurusan</option>
             <option v-for="m in allMajors" :key="m" :value="m">
@@ -99,7 +98,7 @@
           <select
             :id="uid + '-gender-filter'"
             v-model="genderFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Gender</option>
             <option value="L">Laki-laki</option>
@@ -111,7 +110,7 @@
           <select
             :id="uid + '-status-filter'"
             v-model="statusFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Status</option>
             <option value="siswa aktif">Siswa Aktif</option>
@@ -124,7 +123,7 @@
           <select
             :id="uid + '-province-filter'"
             v-model="provinceFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Provinsi</option>
             <option v-for="p in allProvinces" :key="p" :value="p">{{ p }}</option>
@@ -135,7 +134,7 @@
           <select
             :id="uid + '-kabupaten-filter'"
             v-model="kabupatenFilter"
-            class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+            class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
           >
             <option value="">Semua Kabupaten/Kota</option>
             <option v-for="k in kabupatenOptions" :key="k" :value="k">{{ k }}</option>
@@ -166,11 +165,11 @@
          <table class="w-full text-left">
            <thead>
              <tr class="bg-surface-50 border-b border-surface-200/60">
-               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Profil Siswa</th>
-               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em]">Identitas (NIUP)</th>
-               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-center">Jenis Kelamin</th>
-               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-center">Klaster</th>
-               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-[0.2em] text-right">Aksi</th>
+               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider">Profil Siswa</th>
+               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider">Identitas (NIUP)</th>
+               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-center">Jenis Kelamin</th>
+               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-center">Klaster</th>
+               <th class="px-4 sm:px-6 lg:px-8 py-5 text-[11px] font-black text-surface-500 uppercase tracking-wider text-right">Aksi</th>
              </tr>
            </thead>
            <tbody class="divide-y divide-surface-100">
@@ -241,11 +240,11 @@
                    </button>
                    <div
                      v-if="canEdit"
-                     class="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0"
+                     class="flex justify-end gap-2 opacity-100 translate-x-0 transition-all duration-300 lg:opacity-0 lg:translate-x-2 lg:group-hover:opacity-100 lg:group-hover:translate-x-0"
                    >
                      <button
                        @click="editStudent(student)"
-                       class="p-2.5 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
+                       class="p-3 bg-surface-100 text-surface-400 hover:text-brand-600 hover:bg-brand-50 rounded-xl border border-surface-200/60 transition-all"
                        title="Edit Profil"
                        aria-label="Edit profil siswa"
                      >
@@ -312,7 +311,7 @@
            <select
              :id="uid + '-form-class'"
              v-model="formData.class"
-             class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+             class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
              required
            >
              <option v-for="c in sortedClasses" :key="c" :value="c">{{ c }}</option>
@@ -326,7 +325,7 @@
              <select
                :id="uid + '-form-gender'"
                v-model="formData.gender"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
                required
              >
                <option value="L">Laki-laki</option>
@@ -340,7 +339,7 @@
                v-model="formData.tmp_lahir"
                type="text"
                placeholder="Tempat lahir"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
                required
              />
            </div>
@@ -353,7 +352,7 @@
                :id="uid + '-form-tgl-lahir'"
                v-model="formData.tgl_lahir"
                type="date"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
                required
              />
            </div>
@@ -364,7 +363,7 @@
                v-model="formData.nisn"
                type="text"
                placeholder="Nomor Induk Siswa Nasional"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
              />
            </div>
          </div>
@@ -375,7 +374,7 @@
              <select
                :id="uid + '-form-provinsi'"
                v-model="formData.provinsi"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
                required
              >
                <option value="Indonesia">Indonesia</option>
@@ -417,7 +416,7 @@
                v-model="formData.kabupaten"
                type="text"
                placeholder="Kabupaten/Kota"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
              />
            </div>
          </div>
@@ -430,7 +429,7 @@
                v-model="formData.kecamatan"
                type="text"
                placeholder="Kecamatan"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
              />
            </div>
            <div>
@@ -438,7 +437,7 @@
              <select
                :id="uid + '-form-negara'"
                v-model="formData.negara"
-               class="w-full px-5 py-3.5 bg-surface-100/50 border border-surface-200/60 rounded-2xl text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
+               class="w-full px-3.5 py-2.5 bg-surface-100/50 border border-surface-200/60 rounded-lg text-surface-900 font-bold focus:outline-none focus:ring-2 focus:ring-ring focus:border-brand-500 transition-all appearance-none cursor-pointer"
              >
                <option value="Indonesia">Indonesia</option>
              </select>
@@ -500,17 +499,17 @@
        @close="closeDetail"
      >
        <div v-if="detailStudent" class="space-y-6">
-         <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-5 bg-surface-50 rounded-2xl border border-surface-100">
+         <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-5 bg-surface-50 rounded-xl border border-surface-100">
            <img
              v-if="detailStudent.foto_siswa && !failedPhotos[detailStudent.id]"
              :src="photoUrl(detailStudent.foto_siswa)"
              :alt="'Foto ' + detailStudent.name"
-             class="w-24 aspect-[4/6] rounded-2xl object-cover border border-surface-200 bg-surface-100 shrink-0"
+             class="w-24 aspect-[4/6] rounded-xl object-cover border border-surface-200 bg-surface-100 shrink-0"
              @error="markPhotoFailed(detailStudent.id)"
            />
            <div
              v-else
-             class="w-24 aspect-[4/6] rounded-2xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center text-2xl font-black uppercase shrink-0"
+             class="w-24 aspect-[4/6] rounded-xl bg-brand-50 text-brand-600 border border-brand-100 flex items-center justify-center text-2xl font-black uppercase shrink-0"
            >
              {{ initials(detailStudent.name) }}
            </div>
@@ -588,7 +587,7 @@
      >
        <div class="space-y-5">
          <!-- STEP 1: Keterangan (paling atas) -->
-         <div class="p-5 bg-amber-50 border border-amber-100 rounded-2xl">
+         <div class="p-5 bg-amber-50 border border-amber-100 rounded-xl">
            <div class="flex items-center gap-2 mb-3">
              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-solid-amber text-white text-xs font-black">1</span>
              <p class="text-sm font-black text-amber-900">Petunjuk Pengisian</p>
@@ -608,7 +607,7 @@
          </div>
 
          <!-- STEP 2: Unduh Template CSV (tengah) -->
-         <div class="p-5 bg-emerald-50 border border-emerald-100 rounded-2xl">
+         <div class="p-5 bg-emerald-50 border border-emerald-100 rounded-xl">
            <div class="flex items-center gap-2 mb-3">
              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-solid-emerald text-white text-xs font-black">2</span>
              <p class="text-sm font-black text-emerald-900">Unduh Template CSV</p>
@@ -623,7 +622,7 @@
          </div>
 
          <!-- STEP 3: Unggah File (paling bawah) -->
-         <div class="p-5 bg-indigo-50/70 border border-indigo-100 rounded-2xl">
+         <div class="p-5 bg-indigo-50/70 border border-indigo-100 rounded-xl">
            <div class="flex items-center gap-2 mb-3">
              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-cta text-cta-ink text-xs font-black">3</span>
              <p class="text-sm font-black text-indigo-900">Unggah File CSV</p>
@@ -731,7 +730,7 @@ const markPhotoFailed = (id: string) => {
   failedPhotos[id] = true
 }
 
-const display = (value?: string | null) => (value && String(value).trim() !== '' ? value : '—')
+const display = (value?: string | null) => (value && String(value).trim() !== '' ? value : '-')
 
 const allLevels = computed(() => {
   const uniqueLevels = new Set(

@@ -5,14 +5,52 @@
     <link rel="icon" href="/src/assets/logo-nj.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sistem Akademik SMK</title>
+    <style>
+      .boot-screen {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background-color: rgb(var(--canvas, 245 247 251));
+        color: rgb(var(--ink, 15 23 42));
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 14px;
+      }
+      .boot-spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgb(var(--line, 226 232 240));
+        border-top-color: rgb(var(--cta, 29 78 216));
+        border-radius: 9999px;
+        animation: boot-spin 0.8s linear infinite;
+      }
+      @keyframes boot-spin {
+        to { transform: rotate(360deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-spinner { animation-duration: 2.4s; }
+      }
+    </style>
     <script>
       // Terapkan tema sebelum render pertama agar tidak ada kilatan warna.
       (function () {
-        var themes = ['light-indigo', 'light-navy', 'light-sage', 'dark-indigo', 'dark-teal', 'dark-plum']
-        var theme = 'light-indigo'
+        var themes = ['light-blue', 'dark-navy']
+        var legacy = {
+          'light-indigo': 'light-blue',
+          'light-navy': 'light-blue',
+          'light-sage': 'light-blue',
+          'dark-indigo': 'dark-navy',
+          'dark-teal': 'dark-navy',
+          'dark-plum': 'dark-navy'
+        }
+        var theme = 'light-blue'
         try {
           var stored = localStorage.getItem('akademik-theme')
           if (stored && themes.indexOf(stored) !== -1) theme = stored
+          else if (stored && legacy[stored]) theme = legacy[stored]
         } catch (error) {
           /* localStorage tidak tersedia, gunakan tema default */
         }
@@ -22,7 +60,12 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div id="boot-screen" class="boot-screen" role="status" aria-live="polite">
+        <span class="boot-spinner" aria-hidden="true"></span>
+        <p>Memuat sistem akademik...</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

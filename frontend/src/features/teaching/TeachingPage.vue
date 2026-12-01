@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-4 sm:space-y-6 pb-16">
+  <div class="space-y-6 pb-10">
     <!-- Header -->
     <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -103,7 +103,7 @@
         class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
       >
         {{ missedSlots.length }} sesi lewat jam selesai tanpa input absensi:
-        {{ missedSlots.map((slot) => `${slot.subject} (${slot.class})${isMonitoring ? ` — ${slot.teacher}` : ''}`).join(', ') }}.
+        {{ missedSlots.map((slot) => `${slot.subject} (${slot.class})${isMonitoring ? ` · ${slot.teacher}` : ''}`).join(', ') }}.
       </div>
       <div
         v-for="item in endingSoon"
@@ -111,7 +111,7 @@
         class="rounded-xl border px-4 py-3 text-xs font-medium"
         :class="item.minutes <= 5 ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-800'"
       >
-        Sesi {{ item.slot.subject }} ({{ item.slot.class }}){{ isMonitoring ? ` — ${item.slot.teacher}` : '' }} selesai dalam {{ item.minutes }} menit —
+        Sesi {{ item.slot.subject }} ({{ item.slot.class }}){{ isMonitoring ? ` · ${item.slot.teacher}` : '' }} selesai dalam {{ item.minutes }} menit,
         {{ item.slot.total > 0 && item.slot.filled >= item.slot.total ? 'absensi sudah diisi, belum dikirim' : 'absensi belum diisi' }}.
       </div>
     </div>
@@ -647,7 +647,7 @@ const submitAttendance = async () => {
 }
 
 const unlock = async (slot: TeachingSlot) => {
-  const label = `${slot.subject} (${slot.class}) — ${slot.teacher}`
+  const label = `${slot.subject} (${slot.class}) · ${slot.teacher}`
   const confirmed = await confirmStore.ask({
     title: 'Buka kunci sesi',
     message: `Buka kunci sesi ${label}? Guru dapat mengubah absensi dan nilai lagi.`,

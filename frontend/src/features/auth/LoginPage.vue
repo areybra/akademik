@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 font-sans">
+  <div class="app-viewport-min bg-slate-50 flex items-center justify-center p-4 sm:p-6 font-sans">
     <div class="w-full max-w-[420px]">
       <!-- Logo & Branding -->
       <div class="text-center mb-8 sm:mb-10">
@@ -22,9 +22,9 @@
           />
           
           <div class="space-y-1.5">
-            <div class="flex items-center justify-between px-0.5">
+            <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-0.5">
               <label for="login-password" class="text-sm font-medium text-slate-700">Kata Sandi</label>
-              <a href="#" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 uppercase tracking-wider">Lupa Sandi?</a>
+              <span class="text-[11px] font-semibold text-slate-500">Lupa sandi? Hubungi admin sekolah</span>
             </div>
             <Input
               id="login-password"
@@ -48,7 +48,7 @@
         <!-- Divider -->
         <div class="relative my-8">
           <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-100"></div></div>
-          <div class="relative flex justify-center text-[10px] uppercase tracking-[0.2em] font-bold">
+          <div class="relative flex justify-center text-[10px] uppercase tracking-wider font-bold">
             <span class="bg-panel px-4 text-slate-500">Akun Percobaan</span>
           </div>
         </div>
@@ -56,7 +56,7 @@
         <!-- Demo Accounts -->
         <div class="grid grid-cols-2 gap-3">
           <button 
-            @click="fillDemo('admin@smk.id', 'admin123')"
+            @click="fillDemo('admin@example.com', 'Password123')"
             class="px-3 py-2.5 rounded-lg border border-slate-100 hover:border-indigo-100 hover:bg-indigo-50/50 transition-all text-left group"
           >
             <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider group-hover:text-indigo-600">Admin</p>

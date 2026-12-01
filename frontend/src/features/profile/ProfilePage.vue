@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 pb-16">
+  <div class="space-y-6 pb-10">
     <div>
       <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Profil</h1>
       <p class="text-sm text-slate-500 mt-1">Data singkat anak dan kelasnya.</p>
@@ -41,11 +41,11 @@
               v-if="selected.profile.photo"
               :src="photoUrl(selected.profile.photo)"
               :alt="selected.profile.name"
-              class="h-20 w-20 rounded-2xl object-cover border border-line bg-panel"
+              class="h-20 w-20 rounded-xl object-cover border border-line bg-panel"
             />
             <div
               v-else
-              class="flex h-20 w-20 items-center justify-center rounded-2xl bg-indigo-50 text-xl font-bold text-indigo-600 border border-indigo-100"
+              class="flex h-20 w-20 items-center justify-center rounded-xl bg-indigo-50 text-xl font-bold text-indigo-600 border border-indigo-100"
             >
               {{ initials(selected.profile.name) }}
             </div>
@@ -67,7 +67,7 @@
           </div>
           <div class="flex items-start justify-between gap-4 py-3.5">
             <dt class="text-xs font-semibold text-slate-500">Wali kelas</dt>
-            <dd class="text-xs font-bold text-slate-800 text-right">{{ selected.profile.waliKelas || '—' }}</dd>
+            <dd class="text-xs font-bold text-slate-800 text-right">{{ selected.profile.waliKelas || '-' }}</dd>
           </div>
           <div class="flex items-start justify-between gap-4 py-3.5">
             <dt class="text-xs font-semibold text-slate-500">Kehadiran 30 hari</dt>
