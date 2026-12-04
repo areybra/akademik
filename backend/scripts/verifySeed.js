@@ -46,6 +46,10 @@ check('5 guru lama utuh', () => {
   assert(legacy[0].name === 'Budi Santoso, S.Kom.', 'teacher-001 berubah');
 });
 check('9 mapel umum', () => assert(data.generalSubjects.length === 9, data.generalSubjects.join(', ')));
+check('gender kanonik L/P', () => {
+  for (const student of data.students) assert(['L', 'P'].includes(student.gender), `${student.id}: ${student.gender}`);
+  for (const teacher of data.teachers) assert(['L', 'P'].includes(teacher.gender), `${teacher.id}: ${teacher.gender}`);
+});
 check('4 mapel produktif per jurusan', () => {
   for (const major of data.majors) assert(major.subjects.length === 4, major.code);
 });
@@ -147,6 +151,8 @@ if (process.argv.includes('--db')) {
   check('db: 7980 absensi harian', () => assert(one('SELECT COUNT(*) n FROM attendances').n === 7980, 'count'));
   check('db: ada sesi mengajar', () => assert(one('SELECT COUNT(*) n FROM lesson_sessions').n > 0, 'kosong'));
   check('db: 38 relasi orang tua', () => assert(one('SELECT COUNT(*) n FROM parent_students').n === 38, 'count'));
+  check('db: gender siswa L/P', () => assert(one("SELECT COUNT(*) n FROM students WHERE gender NOT IN ('L', 'P')").n === 0, 'ada gender lain'));
+  check('db: gender guru L/P', () => assert(one("SELECT COUNT(*) n FROM teachers WHERE gender NOT IN ('L', 'P')").n === 0, 'ada gender lain'));
   check('db: Jumat kosong', () => assert(one("SELECT COUNT(*) n FROM schedules WHERE day = 'Jumat'").n === 0, 'ada Jumat'));
   check('db: Minggu ada', () => assert(one("SELECT COUNT(*) n FROM schedules WHERE day = 'Minggu'").n > 0, 'kosong'));
   check('db: guru tidak bentrok', () => {

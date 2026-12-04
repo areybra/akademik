@@ -51,26 +51,26 @@ const MAJORS = [
 ];
 
 const LEGACY_STUDENTS = [
-  ['std-001', 'Ahmad Fauzi', 'NJ2026001', 'Laki-laki', 'X RPL 1', 'siswa aktif'],
-  ['std-002', 'Bella Putri Lestari', 'NJ2026002', 'Perempuan', 'X RPL 1', 'siswa aktif'],
-  ['std-003', 'Candra Wijaya', 'NJ2026003', 'Laki-laki', 'X RPL 1', 'siswa aktif'],
-  ['std-004', 'Dewi Anggraini', 'NJ2026004', 'Perempuan', 'X RPL 1', 'siswa aktif'],
-  ['std-005', 'Eko Prasetyo', 'NJ2026005', 'Laki-laki', 'XI RPL 1', 'siswa aktif'],
-  ['std-006', 'Fitri Handayani', 'NJ2026006', 'Perempuan', 'XI RPL 1', 'siswa aktif'],
-  ['std-007', 'Gilang Ramadhan', 'NJ2026007', 'Laki-laki', 'XI RPL 1', 'siswa aktif'],
-  ['std-008', 'Hana Safira', 'NJ2026008', 'Perempuan', 'XI RPL 1', 'siswa aktif'],
-  ['std-009', 'Irfan Maulana', 'NJ2026009', 'Laki-laki', 'XII TKJ 1', 'siswa aktif'],
-  ['std-010', 'Jihan Aulia', 'NJ2026010', 'Perempuan', 'XII TKJ 1', 'siswa aktif'],
-  ['std-011', 'Kurniawan Adi', 'NJ2026011', 'Laki-laki', 'XII TKJ 1', 'siswa aktif'],
-  ['std-012', 'Lestari Ningsih', 'NJ2026012', 'Perempuan', 'XII TKJ 1', 'siswa lulus']
+  ['std-001', 'Ahmad Fauzi', 'NJ2026001', 'L', 'X RPL 1', 'siswa aktif'],
+  ['std-002', 'Bella Putri Lestari', 'NJ2026002', 'P', 'X RPL 1', 'siswa aktif'],
+  ['std-003', 'Candra Wijaya', 'NJ2026003', 'L', 'X RPL 1', 'siswa aktif'],
+  ['std-004', 'Dewi Anggraini', 'NJ2026004', 'P', 'X RPL 1', 'siswa aktif'],
+  ['std-005', 'Eko Prasetyo', 'NJ2026005', 'L', 'XI RPL 1', 'siswa aktif'],
+  ['std-006', 'Fitri Handayani', 'NJ2026006', 'P', 'XI RPL 1', 'siswa aktif'],
+  ['std-007', 'Gilang Ramadhan', 'NJ2026007', 'L', 'XI RPL 1', 'siswa aktif'],
+  ['std-008', 'Hana Safira', 'NJ2026008', 'P', 'XI RPL 1', 'siswa aktif'],
+  ['std-009', 'Irfan Maulana', 'NJ2026009', 'L', 'XII TKJ 1', 'siswa aktif'],
+  ['std-010', 'Jihan Aulia', 'NJ2026010', 'P', 'XII TKJ 1', 'siswa aktif'],
+  ['std-011', 'Kurniawan Adi', 'NJ2026011', 'L', 'XII TKJ 1', 'siswa aktif'],
+  ['std-012', 'Lestari Ningsih', 'NJ2026012', 'P', 'XII TKJ 1', 'siswa lulus']
 ];
 
 const LEGACY_TEACHERS = [
-  ['teacher-001', 'Budi Santoso, S.Kom.', 'GJ2001', 'Laki-laki', 'RPL'],
-  ['teacher-002', 'Rina Marlina, S.Pd.', 'GJ2002', 'Perempuan', 'general'],
-  ['teacher-003', 'Agus Setiawan, M.Pd.', 'GJ2003', 'Laki-laki', 'general'],
-  ['teacher-004', 'Nurul Hidayah, S.Pd.', 'GJ2004', 'Perempuan', 'general'],
-  ['teacher-005', 'Hendra Gunawan, S.T.', 'GJ2005', 'Laki-laki', 'TKJ']
+  ['teacher-001', 'Budi Santoso, S.Kom.', 'GJ2001', 'L', 'RPL'],
+  ['teacher-002', 'Rina Marlina, S.Pd.', 'GJ2002', 'P', 'general'],
+  ['teacher-003', 'Agus Setiawan, M.Pd.', 'GJ2003', 'L', 'general'],
+  ['teacher-004', 'Nurul Hidayah, S.Pd.', 'GJ2004', 'P', 'general'],
+  ['teacher-005', 'Hendra Gunawan, S.T.', 'GJ2005', 'L', 'TKJ']
 ];
 
 const LEGACY_ASSIGNMENTS = [
@@ -160,7 +160,7 @@ function buildTeachers() {
       id: `teacher-${pad3(number)}`,
       name,
       niup: `GJ${2000 + number}`,
-      gender: index % 2 === 0 ? 'Laki-laki' : 'Perempuan',
+      gender: index % 2 === 0 ? 'L' : 'P',
       area
     });
   }
@@ -199,7 +199,7 @@ function buildStudents(classes) {
       const index = sequence - 1;
       const level = className.slice(0, className.indexOf(' '));
       const year = level === 'X' ? 2010 : level === 'XI' ? 2009 : 2008;
-      const gender = index % 2 === 0 ? 'Laki-laki' : 'Perempuan';
+      const gender = index % 2 === 0 ? 'L' : 'P';
       const first = FIRST_NAMES[index % FIRST_NAMES.length];
       const last = LAST_NAMES[(index * 3) % LAST_NAMES.length];
       students.push({
