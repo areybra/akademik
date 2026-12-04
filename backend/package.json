@@ -8,9 +8,12 @@
     "dev": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "seed": "node scripts/seedDemo.js",
+    "seed:reset": "node scripts/seedDemo.js --reset",
     "seed:test": "node scripts/seedTest.js",
     "seed:notif": "node scripts/seedNotifications.js",
-    "seed:admin": "node scripts/seedAdmin.js"
+    "seed:admin": "node scripts/seedAdmin.js",
+    "seed:verify": "node scripts/verifySeed.js --db",
+    "smoke": "node smoke-run.cjs"
   },
   "keywords": [],
   "author": "",

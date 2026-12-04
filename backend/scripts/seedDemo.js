@@ -1,147 +1,195 @@
 /**
- * Demo seed for the SQLite branch.
- * Idempotent: safe to run repeatedly; existing rows are left untouched.
- * Usage: npm run seed
+ * Demo seed untuk database SQLite.
+ * Idempotent: aman dijalankan berulang; baris yang sudah ada tidak diubah.
+ *
+ * Usage:
+ *   npm run seed          # tambah baris yang belum ada
+ *   npm run seed:reset    # backup lalu kosongkan tabel dan isi ulang
  */
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const db = require('../database');
-const { v4: uuid } = require('uuid');
+const { buildSchoolData } = require('./seed/schoolData');
+const { buildSchedulePlan } = require('./seed/schedulePlan');
 
 const today = new Date();
-const iso = (d) => d.toISOString();
-const ymd = (d) => d.toISOString().split('T')[0];
-const daysAgo = (n) => {
-  const d = new Date(today);
-  d.setDate(d.getDate() - n);
-  return d;
-};
-
-const users = [
-  { email: 'admin@example.com', password: 'Password123', name: 'Administrator', role: 'admin' },
-  { email: 'guru@smk.id', password: 'guru123', name: 'Budi Santoso, S.Kom.', role: 'guru', teacher_id: 'teacher-001' },
-  { email: 'ortu@smk.id', password: 'ortu123', name: 'Siti Aminah', role: 'orang_tua' },
-  { id: 'user-kepsek', email: 'kepsek@smk.id', password: 'Password123', name: 'Kepala Sekolah', role: 'supervisor' },
-  { id: 'user-waka', email: 'waka@smk.id', password: 'Password123', name: 'Wakil Kepala Sekolah', role: 'supervisor' },
-  { id: 'user-wali1', email: 'wali1@smk.id', password: 'Password123', name: 'Rina Marlina, S.Pd.', role: 'wali_kelas', class: 'X RPL 1', roles: ['wali_kelas', 'guru_mapel'], teacher_id: 'teacher-002' },
-  { id: 'user-guru1', email: 'guru1@smk.id', password: 'Password123', name: 'Agus Setiawan, M.Pd.', role: 'guru_mapel', teacher_id: 'teacher-003' },
-  { id: 'user-guru2', email: 'guru2@smk.id', password: 'Password123', name: 'Nurul Hidayah, S.Pd.', role: 'guru_mapel', roles: ['guru_mapel'], teacher_id: 'teacher-004' },
-  { id: 'user-guru3', email: 'guru3@smk.id', password: 'Password123', name: 'Hendra Gunawan, S.T.', role: 'guru_mapel', roles: ['guru_mapel'], teacher_id: 'teacher-005' },
-  { id: 'user-kepalatu', email: 'kepalatu@smk.id', password: 'Password123', name: 'Kepala Tata Usaha', role: 'kepala_tu' },
-  { id: 'user-stafftu', email: 'stafftu@smk.id', password: 'Password123', name: 'Staff Tata Usaha', role: 'staff_tu' }
-];
-
-const students = [
-  ['std-001', 'Ahmad Fauzi', 'NJ2026001', 'Laki-laki', 'X RPL 1', 'siswa aktif'],
-  ['std-002', 'Bella Putri Lestari', 'NJ2026002', 'Perempuan', 'X RPL 1', 'siswa aktif'],
-  ['std-003', 'Candra Wijaya', 'NJ2026003', 'Laki-laki', 'X RPL 1', 'siswa aktif'],
-  ['std-004', 'Dewi Anggraini', 'NJ2026004', 'Perempuan', 'X RPL 1', 'siswa aktif'],
-  ['std-005', 'Eko Prasetyo', 'NJ2026005', 'Laki-laki', 'XI RPL 1', 'siswa aktif'],
-  ['std-006', 'Fitri Handayani', 'NJ2026006', 'Perempuan', 'XI RPL 1', 'siswa aktif'],
-  ['std-007', 'Gilang Ramadhan', 'NJ2026007', 'Laki-laki', 'XI RPL 1', 'siswa aktif'],
-  ['std-008', 'Hana Safira', 'NJ2026008', 'Perempuan', 'XI RPL 1', 'siswa aktif'],
-  ['std-009', 'Irfan Maulana', 'NJ2026009', 'Laki-laki', 'XII TKJ 1', 'siswa aktif'],
-  ['std-010', 'Jihan Aulia', 'NJ2026010', 'Perempuan', 'XII TKJ 1', 'siswa aktif'],
-  ['std-011', 'Kurniawan Adi', 'NJ2026011', 'Laki-laki', 'XII TKJ 1', 'siswa aktif'],
-  ['std-012', 'Lestari Ningsih', 'NJ2026012', 'Perempuan', 'XII TKJ 1', 'siswa lulus']
-];
-
-const teachers = [
-  ['teacher-001', 'Budi Santoso, S.Kom.', 'GJ2001', 'Laki-laki', ['Informatika', 'Pemrograman Web'], ['X RPL 1', 'XI RPL 1']],
-  ['teacher-002', 'Rina Marlina, S.Pd.', 'GJ2002', 'Perempuan', ['Matematika'], ['X RPL 1', 'XI RPL 1', 'XII TKJ 1']],
-  ['teacher-003', 'Agus Setiawan, M.Pd.', 'GJ2003', 'Laki-laki', ['Bahasa Indonesia'], ['X RPL 1', 'XI RPL 1', 'XII TKJ 1']],
-  ['teacher-004', 'Nurul Hidayah, S.Pd.', 'GJ2004', 'Perempuan', ['Bahasa Inggris'], ['XI RPL 1', 'XII TKJ 1']],
-  ['teacher-005', 'Hendra Gunawan, S.T.', 'GJ2005', 'Laki-laki', ['Jaringan Komputer'], ['XII TKJ 1']]
-];
-
-const schedules = [
-  ['sched-001', 'X RPL 1', '07:00 - 08:30', 'Matematika', 'Rina Marlina, S.Pd.', 'R-101', 'Senin'],
-  ['sched-002', 'X RPL 1', '08:30 - 10:00', 'Informatika', 'Budi Santoso, S.Kom.', 'Lab Kom 1', 'Senin'],
-  ['sched-003', 'X RPL 1', '10:15 - 11:45', 'Bahasa Indonesia', 'Agus Setiawan, M.Pd.', 'R-101', 'Senin'],
-  ['sched-004', 'X RPL 1', '13:00 - 14:30', 'Pemrograman Web', 'Budi Santoso, S.Kom.', 'Lab Kom 1', 'Senin'],
-  ['sched-005', 'XI RPL 1', '07:00 - 08:30', 'Pemrograman Web', 'Budi Santoso, S.Kom.', 'Lab Kom 2', 'Senin'],
-  ['sched-006', 'XI RPL 1', '08:30 - 10:00', 'Bahasa Inggris', 'Nurul Hidayah, S.Pd.', 'R-202', 'Senin'],
-  ['sched-007', 'XI RPL 1', '10:15 - 11:45', 'Matematika', 'Rina Marlina, S.Pd.', 'R-202', 'Senin'],
-  ['sched-008', 'XI RPL 1', '13:00 - 14:30', 'Bahasa Indonesia', 'Agus Setiawan, M.Pd.', 'R-202', 'Senin'],
-  ['sched-009', 'XII TKJ 1', '07:00 - 08:30', 'Jaringan Komputer', 'Hendra Gunawan, S.T.', 'Lab Jaringan', 'Senin'],
-  ['sched-010', 'XII TKJ 1', '08:30 - 10:00', 'Matematika', 'Rina Marlina, S.Pd.', 'R-303', 'Senin'],
-  ['sched-011', 'XII TKJ 1', '10:15 - 11:45', 'Bahasa Inggris', 'Nurul Hidayah, S.Pd.', 'R-303', 'Senin'],
-  ['sched-012', 'XII TKJ 1', '13:00 - 14:30', 'Bahasa Indonesia', 'Agus Setiawan, M.Pd.', 'R-303', 'Senin']
-];
-
-// Salin jadwal Senin ke hari lain agar setiap hari ada jadwal demo.
-const scheduleVariants = ['Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].flatMap((day) =>
-  schedules.map((s, i) => {
-    const [id, cls, time, subject, teacher, room] = s;
-    return [`${id}-${day.toLowerCase()}`, cls, time, subject, teacher, room, day];
-  })
-);
-
+const reset = process.argv.includes('--reset');
 const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const subjects = ['Matematika', 'Bahasa Indonesia', 'Pemrograman Web'];
-const attendanceStatuses = ['hadir', 'hadir', 'hadir', 'hadir', 'izin', 'hadir', 'alfa', 'hadir', 'hadir', 'hadir'];
+const MONTH_NAMES = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+];
+const ATTENDANCE_STATUSES = ['hadir', 'hadir', 'hadir', 'izin', 'hadir', 'alfa', 'hadir', 'hadir', 'hadir', 'hadir'];
+
+const data = buildSchoolData();
+const plan = buildSchedulePlan(data);
+const todayStr = ymd(today);
+
+function pad(value) {
+  return String(value).padStart(2, '0');
+}
+
+function ymd(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function iso(date) {
+  return date.toISOString();
+}
+
+function daysAgo(count) {
+  const date = new Date(today);
+  date.setDate(date.getDate() - count);
+  return date;
+}
+
+function lastSchoolDays(count) {
+  const days = [];
+  let offset = 0;
+  while (days.length < count) {
+    const date = daysAgo(offset);
+    offset += 1;
+    if (DAY_NAMES[date.getDay()] === 'Jumat') continue;
+    days.push(date);
+  }
+  return days;
+}
+
+function lastPeriods(count) {
+  const periods = [];
+  for (let index = count - 1; index >= 0; index -= 1) {
+    const date = new Date(today.getFullYear(), today.getMonth() - index, 1);
+    periods.push({
+      key: `${date.getFullYear()}-${pad(date.getMonth() + 1)}`,
+      label: `${MONTH_NAMES[date.getMonth()]} ${date.getFullYear()}`
+    });
+  }
+  return periods;
+}
+
+function slug(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function backupDatabase() {
+  db.pragma('wal_checkpoint(TRUNCATE)');
+  const source = path.join(__dirname, '..', 'school.db');
+  if (!fs.existsSync(source)) return null;
+  const directory = path.join(__dirname, '..', 'backups');
+  fs.mkdirSync(directory, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const target = path.join(directory, `school-${stamp}.db`);
+  fs.copyFileSync(source, target);
+  return target;
+}
+
+function wipeDatabase() {
+  const tables = [
+    'lesson_attendances',
+    'lesson_sessions',
+    'attendances',
+    'grades',
+    'bills',
+    'parent_students',
+    'teacher_assignments',
+    'schedules',
+    'prestasi',
+    'ekskul',
+    'announcements',
+    'notifications',
+    'users',
+    'teachers',
+    'students',
+    'settings'
+  ];
+  db.transaction(() => {
+    for (const table of tables) db.prepare(`DELETE FROM ${table}`).run();
+  })();
+}
+
+const passwordHashes = new Map();
+function hashPassword(password) {
+  if (!passwordHashes.has(password)) passwordHashes.set(password, bcrypt.hashSync(password, 10));
+  return passwordHashes.get(password);
+}
 
 function seedUsers() {
-  const find = db.prepare('SELECT id FROM users WHERE email = ?');
-  const findByTeacher = db.prepare('SELECT id FROM users WHERE teacher_id = ?');
-  const insert = db.prepare(
-    'INSERT OR IGNORE INTO users (id, name, email, password, role, class, roles, student_id, teacher_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
-  );
-  const adopt = db.prepare(
-    'UPDATE users SET name = ?, email = ?, password = ?, role = ?, class = ?, roles = ? WHERE id = ?'
-  );
-  let added = 0;
-  for (const u of users) {
-    if (find.get(u.email)) continue;
-    // teacher_id unik: akun guru dari seed lain (mis. rina@/agus@) bisa sudah
-    // memegang teacher_id yang sama. Pakai ulang akun itu agar login demo tetap ada.
-    const taken = u.teacher_id ? findByTeacher.get(u.teacher_id) : null;
-    if (taken) {
-      adopt.run(
-        u.name,
-        u.email,
-        bcrypt.hashSync(u.password, 10),
-        u.role,
-        u.class || null,
-        JSON.stringify(u.roles || [u.role]),
-        taken.id
-      );
-      added += 1;
-      continue;
-    }
-    added += insert.run(
-      u.id || uuid(),
-      u.name,
-      u.email,
-      bcrypt.hashSync(u.password, 10),
-      u.role,
-      u.class || null,
-      JSON.stringify(u.roles || [u.role]),
-      u.student_id || null,
-      u.teacher_id || null
-    ).changes;
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO users
+      (id, name, email, password, role, class, roles, student_id, teacher_id, active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+  `);
+  for (const user of data.users) {
+    insert.run(
+      user.id,
+      user.name,
+      user.email,
+      hashPassword(user.password),
+      user.role,
+      user.class || null,
+      JSON.stringify(user.roles || [user.role]),
+      user.student_id || null,
+      user.teacher_id || null
+    );
   }
-  return added;
 }
 
 function seedStudents() {
-  const insert = db.prepare(
-    "INSERT OR IGNORE INTO students (id, name, niup, gender, class, status) VALUES (?, ?, ?, ?, ?, ?)"
-  );
-  let added = 0;
-  for (const s of students) added += insert.run(...s).changes;
-  return added;
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO students
+      (id, name, niup, gender, class, status, nisn, tgl_lahir, tmp_lahir, provinsi, kabupaten, kecamatan, negara)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Jawa Timur', 'Jember', 'Sumbersari', 'Indonesia')
+  `);
+  for (const student of data.students) {
+    insert.run(
+      student.id,
+      student.name,
+      student.niup,
+      student.gender,
+      student.class,
+      student.status,
+      student.nisn,
+      student.tgl_lahir,
+      student.tmp_lahir
+    );
+  }
 }
 
 function seedTeachers() {
-  const insert = db.prepare(
-    'INSERT OR IGNORE INTO teachers (id, name, niup, gender, subjects, classes) VALUES (?, ?, ?, ?, ?, ?)'
-  );
-  let added = 0;
-  for (const [id, name, niup, gender, subs, classes] of teachers) {
-    added += insert.run(id, name, niup, gender, JSON.stringify(subs), JSON.stringify(classes)).changes;
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO teachers (id, name, niup, gender, subjects, classes)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  for (const teacher of data.teachers) {
+    insert.run(
+      teacher.id,
+      teacher.name,
+      teacher.niup,
+      teacher.gender,
+      JSON.stringify(plan.teacherSubjects[teacher.id] || []),
+      JSON.stringify(plan.teacherClasses[teacher.id] || [])
+    );
   }
-  return added;
+}
+
+function seedParentLinks() {
+  const insert = db.prepare('INSERT OR IGNORE INTO parent_students (parent_id, student_id) VALUES (?, ?)');
+  const userIdByEmail = new Map(data.users.map((user) => [user.email.toLowerCase(), user.id]));
+  for (const link of data.parentLinks) {
+    const parentId = userIdByEmail.get(link.email.toLowerCase());
+    if (parentId) insert.run(parentId, link.studentId);
+  }
+}
+
+function seedAssignments() {
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO teacher_assignments (id, teacher_id, subject, class) VALUES (?, ?, ?, ?)'
+  );
+  for (const assignment of plan.assignments) {
+    insert.run(assignment.id, assignment.teacherUserId, assignment.subject, assignment.class);
+  }
 }
 
 function seedSchedules() {
@@ -149,135 +197,178 @@ function seedSchedules() {
     INSERT OR IGNORE INTO schedules (id, class, time, subject, teacher, teacher_id, room, day)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
-  const accountByTeacher = new Map(
-    db.prepare('SELECT t.name, u.id FROM teachers t JOIN users u ON u.teacher_id = t.id').all()
-      .map((row) => [row.name, row.id])
-  );
-  let added = 0;
-  for (const s of [...schedules, ...scheduleVariants]) {
-    added += insert.run(s[0], s[1], s[2], s[3], s[4], accountByTeacher.get(s[4]) || null, s[5], s[6]).changes;
+  for (const schedule of plan.schedules) {
+    insert.run(
+      schedule.id,
+      schedule.class,
+      schedule.time,
+      schedule.subject,
+      schedule.teacher,
+      schedule.teacherUserId,
+      schedule.room,
+      schedule.day
+    );
   }
-  // Baris lama bisa punya day kosong; isi agar muncul di filter hari.
-  db.prepare("UPDATE schedules SET day = 'Senin' WHERE day IS NULL OR day = '' OR day = 'Belum ditentukan'").run();
-  return added;
-}
-
-// Sesi mengajar + presensi 7 hari terakhir agar halaman Mengajar tidak kosong.
-function seedLessonSessions() {
-  const insertSession = db.prepare(`
-    INSERT OR IGNORE INTO lesson_sessions
-      (id, schedule_id, date, class, subject, teacher_id, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-  const insertRecord = db.prepare(
-    'INSERT OR IGNORE INTO lesson_attendances (session_id, student_id, student_name, status, note) VALUES (?, ?, ?, ?, ?)'
-  );
-  const findTeacher = db.prepare('SELECT id FROM users WHERE name = ?');
-  const studentRows = db.prepare("SELECT id, name FROM students WHERE class = ? AND status = 'siswa aktif' ORDER BY name");
-  const schedulesOfDay = db.prepare('SELECT * FROM schedules WHERE day = ?');
-  let added = 0;
-  for (let d = 0; d < 7; d++) {
-    const date = daysAgo(d);
-    const isoDate = ymd(date);
-    const day = DAY_NAMES[date.getDay()];
-    for (const row of schedulesOfDay.all(day)) {
-      const teacher = row.teacher_id ? { id: row.teacher_id } : findTeacher.get(row.teacher);
-      const sessionId = `sess-${row.id}-${isoDate}`;
-      added += insertSession.run(
-        sessionId, row.id, isoDate, row.class, row.subject,
-        teacher ? teacher.id : 'user-guru1', iso(date), iso(date)
-      ).changes;
-      studentRows.all(row.class).forEach((s, idx) => {
-        const status = attendanceStatuses[(idx + date.getDate()) % attendanceStatuses.length];
-        added += insertRecord.run(
-          sessionId, s.id, s.name, status, status === 'izin' ? 'Izin keperluan keluarga' : null
-        ).changes;
-      });
-    }
-  }
-  // Sesi hari-hari sebelumnya dianggap sudah dikirim agar status terkunci terlihat.
-  db.prepare(`
-    UPDATE lesson_sessions
-    SET status = 'submitted', submitted_at = updated_at
-    WHERE status = 'draft' AND date < ?
-      AND EXISTS (SELECT 1 FROM lesson_attendances la WHERE la.session_id = lesson_sessions.id)
-  `).run(ymd(today));
-  return added;
 }
 
 function seedGrades() {
-  const insert = db.prepare(
-    'INSERT OR IGNORE INTO grades (id, student_id, student_name, subject, score, date) VALUES (?, ?, ?, ?, ?, ?)'
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO grades (id, student_id, student_name, subject, score, date, teacher_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  const subjects = data.generalSubjects.slice(0, 6);
+  const ownerByKey = new Map(
+    plan.assignments.map((assignment) => [`${assignment.class}|${assignment.subject}`, assignment.teacherUserId])
   );
-  let added = 0;
-  let i = 0;
-  for (const s of students) {
-    for (const subject of subjects) {
-      const score = 72 + ((i * 7 + subject.length) % 25);
-      const id = `grade-${s[0]}-${subject.replace(/\s+/g, '-').toLowerCase()}`;
-      added += insert.run(id, s[0], s[1], subject, score, ymd(daysAgo(10 + (i % 5)))).changes;
-      i++;
-    }
-  }
-  return added;
+  data.students.forEach((student, studentIndex) => {
+    subjects.forEach((subject, subjectIndex) => {
+      insert.run(
+        `grade-${student.id}-${slug(subject)}`,
+        student.id,
+        student.name,
+        subject,
+        70 + ((studentIndex * 7 + subjectIndex * 3) % 26),
+        ymd(daysAgo(7 + (studentIndex % 6))),
+        ownerByKey.get(`${student.class}|${subject}`) || null
+      );
+    });
+  });
 }
 
 function seedAttendances() {
   const insert = db.prepare(
     'INSERT OR IGNORE INTO attendances (id, student_id, student_name, date, status, note) VALUES (?, ?, ?, ?, ?, ?)'
   );
-  let added = 0;
-  for (let d = 0; d < 7; d++) {
-    const date = ymd(daysAgo(d));
-    students.forEach((s, idx) => {
-      const status = attendanceStatuses[(idx + d) % attendanceStatuses.length];
-      const note = status === 'izin' ? 'Izin keperluan keluarga' : null;
-      added += insert.run(`att-${s[0]}-${date}`, s[0], s[1], date, status, note).changes;
+  const active = data.students.filter((student) => student.status === 'siswa aktif');
+  const days = lastSchoolDays(20);
+  days.forEach((date, dayIndex) => {
+    const dateStr = ymd(date);
+    active.forEach((student, studentIndex) => {
+      const status = ATTENDANCE_STATUSES[(studentIndex + dayIndex) % ATTENDANCE_STATUSES.length];
+      insert.run(
+        `att-${student.id}-${dateStr}`,
+        student.id,
+        student.name,
+        dateStr,
+        status,
+        status === 'izin' ? 'Izin keperluan keluarga' : null
+      );
     });
+  });
+}
+
+function seedLessonSessions() {
+  const insertSession = db.prepare(`
+    INSERT OR IGNORE INTO lesson_sessions
+      (id, schedule_id, date, class, subject, teacher_id, created_at, updated_at, status, submitted_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const insertRecord = db.prepare(`
+    INSERT OR IGNORE INTO lesson_attendances (session_id, student_id, student_name, status, note)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  const studentsByClass = new Map();
+  for (const student of data.students) {
+    if (student.status !== 'siswa aktif') continue;
+    if (!studentsByClass.has(student.class)) studentsByClass.set(student.class, []);
+    studentsByClass.get(student.class).push(student);
   }
-  return added;
+
+  const days = lastSchoolDays(3);
+  for (const date of days) {
+    const dateStr = ymd(date);
+    const dayName = DAY_NAMES[date.getDay()];
+    const submitted = dateStr < todayStr;
+    const timestamp = iso(new Date(`${dateStr}T07:00:00`));
+    const submittedAt = submitted ? iso(new Date(`${dateStr}T13:45:00`)) : null;
+    for (const schedule of plan.schedules.filter((row) => row.day === dayName)) {
+      const sessionId = `sess-${schedule.id}-${dateStr}`;
+      insertSession.run(
+        sessionId,
+        schedule.id,
+        dateStr,
+        schedule.class,
+        schedule.subject,
+        schedule.teacherUserId,
+        timestamp,
+        timestamp,
+        submitted ? 'submitted' : 'draft',
+        submittedAt
+      );
+      const classStudents = studentsByClass.get(schedule.class) || [];
+      classStudents.forEach((student, index) => {
+        const status = ATTENDANCE_STATUSES[(index + date.getDate()) % ATTENDANCE_STATUSES.length];
+        insertRecord.run(
+          sessionId,
+          student.id,
+          student.name,
+          status,
+          status === 'izin' ? 'Izin keperluan keluarga' : null
+        );
+      });
+    }
+  }
 }
 
 function seedBills() {
   const insert = db.prepare(`
     INSERT OR IGNORE INTO bills
       (id, student_id, student_name, amount, period, description, status, payment_proof, proof_filename, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)
   `);
-  const periods = [
-    ['2026-09', 'September 2026'],
-    ['2026-10', 'Oktober 2026'],
-    ['2026-11', 'November 2026']
-  ];
-  const statuses = ['paid', 'pending_verification', 'requested', 'paid'];
-  let added = 0;
-  students.forEach((s, idx) => {
-    periods.forEach(([period, label], pIdx) => {
-      const status = statuses[(idx + pIdx) % statuses.length];
-      added += insert.run(
-        `bill-${s[0]}-${period}`,
-        s[0],
-        s[1],
+  const periods = lastPeriods(6);
+  const statuses = ['paid', 'pending_verification', 'requested', 'paid', 'requested', 'pending_verification'];
+  data.students.forEach((student, studentIndex) => {
+    periods.forEach((period, periodIndex) => {
+      insert.run(
+        `bill-${student.id}-${period.key}`,
+        student.id,
+        student.name,
         350000,
-        period,
-        `SPP Bulan ${label}`,
-        status,
-        null,
-        null,
-        iso(daysAgo(30 - pIdx * 5)),
-        iso(daysAgo(20 - pIdx * 5))
-      ).changes;
+        period.key,
+        `SPP Bulan ${period.label}`,
+        statuses[(studentIndex + periodIndex) % statuses.length],
+        iso(daysAgo(30 + periodIndex * 5)),
+        iso(daysAgo(20 + periodIndex * 5))
+      );
     });
   });
-  return added;
+}
+
+function seedNotifications() {
+  const insert = db.prepare(`
+    INSERT OR IGNORE INTO notifications
+      (id, user_id, type, title, message, link, dedupe_key, read_at, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  const rows = [
+    ['notif-seed-demo-1', 'user-admin', 'session-missed', 'Sesi mengajar terlewat', 'Bahasa Indonesia (XI RPL 1) kemarin belum diisi dan terkunci otomatis.', '/teaching', false, 30],
+    ['notif-seed-demo-2', 'user-guru1', 'session-submitted', 'Sesi mengajar terkirim', 'Absensi Bahasa Indonesia (X RPL 1) sudah dikirim.', '/teaching', true, 90],
+    ['notif-seed-demo-3', 'user-wali1', 'attendance-alfa', 'Siswa alfa', 'Ahmad Fauzi (X RPL 1) tercatat alfa hari ini.', '/attendance', false, 20],
+    ['notif-seed-demo-4', 'user-ortu', 'bill-new', 'Tagihan baru', 'Tagihan SPP bulan ini untuk Ahmad Fauzi sudah terbit.', '/billing', false, 180],
+    ['notif-seed-demo-5', 'user-kepsek', 'bill-proof', 'Bukti bayar menunggu verifikasi', 'Bella Putri Lestari mengunggah bukti bayar SPP.', '/billing', false, 240]
+  ];
+  for (const [id, userId, type, title, message, link, read, minutesAgo] of rows) {
+    const createdAt = iso(new Date(Date.now() - minutesAgo * 60 * 1000));
+    insert.run(
+      id,
+      userId,
+      type,
+      title,
+      message,
+      link,
+      `seed-demo-${id}`,
+      read ? createdAt : null,
+      createdAt
+    );
+  }
 }
 
 function seedSettings() {
-  const insert = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
-  return insert.run(
+  db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)').run(
     'help-contacts',
     JSON.stringify({ wa: ['+628123456789', ''], ig: ['smk_nuruljadid', ''] })
-  ).changes;
+  );
 }
 
 function seedEkskul() {
@@ -287,12 +378,10 @@ function seedEkskul() {
   const rows = [
     ['ekskul-001', 'PMR', 'Rina Marlina, S.Pd.', 'Senin 15:00-16:30', 'Unit Pengamalan Pertama Pada Kecelakaan untuk siswa', iso(daysAgo(30))],
     ['ekskul-002', 'Robotika', 'Budi Santoso, S.Kom.', 'Rabu 14:00-16:00', 'Pembuatan robot dan pemrograman mikrokontroler', iso(daysAgo(28))],
-    ['ekskul-003', 'Basket', 'Agus Setiawan, M.Pd.', 'Jumat 16:00-18:00', 'Kegiatan olahraga basket dan pelatihan tim', iso(daysAgo(25))],
-    ['ekskul-004', 'Pramuka', 'Nurul Hidayah, S.Pd.', 'Sabtu 08:00-11:00', 'Kegiatan pramuka dan keterampilan hidup di alam', iso(daysAgo(22))]
+    ['ekskul-003', 'Basket', 'Agus Setiawan, M.Pd.', 'Sabtu 14:00-16:00', 'Kegiatan olahraga basket dan pelatihan tim', iso(daysAgo(25))],
+    ['ekskul-004', 'Pramuka', 'Nurul Hidayah, S.Pd.', 'Minggu 14:00-16:00', 'Kegiatan pramuka dan keterampilan hidup di alam', iso(daysAgo(22))]
   ];
-  let added = 0;
-  for (const e of rows) added += insert.run(...e).changes;
-  return added;
+  for (const row of rows) insert.run(...row);
 }
 
 function seedPrestasi() {
@@ -302,95 +391,54 @@ function seedPrestasi() {
   const rows = [
     ['prestasi-001', 'std-001', 'Ahmad Fauzi', 'X RPL 1', 'Olimpiade Sains', 'Juara 1', 'OSN Matematika Provinsi', '2026', 'Juara pertama OSN Matematika tingkat provinsi'],
     ['prestasi-002', 'std-002', 'Bella Putri Lestari', 'X RPL 1', 'Lomba Robot', 'Juara 2', 'KRTI Robotika', '2026', 'Juara dua lomba robot terpadu'],
-    ['prestasi-003', 'std-005', 'Eko Prasetyo', 'XI RPL 1', 'Olahraga', 'Juara 3', 'Piala Baskot Provinsi', '2026', 'Juara tiga basket kelas menengah'],
+    ['prestasi-003', 'std-005', 'Eko Prasetyo', 'XI RPL 1', 'Olahraga', 'Juara 3', 'Piala Basket Provinsi', '2026', 'Juara tiga basket kelas menengah'],
     ['prestasi-004', 'std-007', 'Gilang Ramadhan', 'XI RPL 1', 'Ilmu Pengetahuan', 'Juara 1', 'Lomba Karya Ilmiah Remaja', '2026', 'Juara satu karya ilmiah teknologi'],
     ['prestasi-005', 'std-009', 'Irfan Maulana', 'XII TKJ 1', 'Jaringan', 'Juara 2', 'Cisco Networking Competition', '2025', 'Juara dua kompetisi jaringan nasional'],
-    ['prestasi-006', 'std-010', 'Jihan Aulia', 'XII TKJ 1', 'Bahasa', 'Juara 3', 'Lomba Bahasa Indonesia', '2025', 'Juara tiga lomba alfabetisasi'],
-    ['prestasi-007', 'std-003', 'Candra Wijaya', 'X RPL 1', 'Pemrograman', 'Juara 1', 'OSP Pemrograman Web', '2026', 'Juara satu olahraga pemrograman web'],
+    ['prestasi-006', 'std-010', 'Jihan Aulia', 'XII TKJ 1', 'Bahasa', 'Juara 3', 'Lomba Bahasa Indonesia', '2025', 'Juara tiga lomba bahasa Indonesia'],
+    ['prestasi-007', 'std-003', 'Candra Wijaya', 'X RPL 1', 'Pemrograman', 'Juara 1', 'OSP Pemrograman Web', '2026', 'Juara satu olimpiade pemrograman web'],
     ['prestasi-008', 'std-012', 'Lestari Ningsih', 'XII TKJ 1', 'Prestasi Siswa', 'Juara 2', 'Siswa Berprestasi Tingkat Provinsi', '2026', 'Juara dua siswa berprestasi provinsi']
   ];
-  let added = 0;
-  for (const p of rows) added += insert.run(...p).changes;
-  return added;
+  for (const row of rows) insert.run(...row);
 }
 
-function seedRelations() {
-  const findUser = db.prepare('SELECT id FROM users WHERE email = ?');
-  const ortu = findUser.get('ortu@smk.id');
-  const guru1 = findUser.get('guru1@smk.id');
-  const guru2 = findUser.get('guru2@smk.id');
-  const guru3 = findUser.get('guru3@smk.id');
-  const guru = findUser.get('guru@smk.id');
-
-  const linkParent = db.prepare(
-    'INSERT OR IGNORE INTO parent_students (parent_id, student_id) VALUES (?, ?)'
-  );
-  let added = 0;
-  if (ortu) {
-    for (const studentId of ['std-001', 'std-002']) added += linkParent.run(ortu.id, studentId).changes;
-  }
-  const wali = findUser.get('wali1@smk.id');
-
-  const assign = db.prepare(
-    'INSERT OR IGNORE INTO teacher_assignments (id, teacher_id, subject, class) VALUES (?, ?, ?, ?)'
-  );
-  // Satu mapel + kelas hanya boleh punya satu guru penanggung jawab nilai.
-  const rows = [];
-  if (guru) {
-    rows.push(
-      [guru.id, 'Informatika', 'X RPL 1'],
-      [guru.id, 'Pemrograman Web', 'X RPL 1'],
-      [guru.id, 'Informatika', 'XI RPL 1'],
-      [guru.id, 'Pemrograman Web', 'XI RPL 1']
-    );
-  }
-  if (wali) {
-    rows.push(
-      [wali.id, 'Matematika', 'X RPL 1'],
-      [wali.id, 'Matematika', 'XI RPL 1'],
-      [wali.id, 'Matematika', 'XII TKJ 1']
-    );
-  }
-  if (guru1) {
-    rows.push(
-      [guru1.id, 'Bahasa Indonesia', 'X RPL 1'],
-      [guru1.id, 'Bahasa Indonesia', 'XI RPL 1'],
-      [guru1.id, 'Bahasa Indonesia', 'XII TKJ 1']
-    );
-  }
-  if (guru2) {
-    rows.push(
-      [guru2.id, 'Bahasa Inggris', 'XI RPL 1'],
-      [guru2.id, 'Bahasa Inggris', 'XII TKJ 1']
-    );
-  }
-  if (guru3) {
-    rows.push([guru3.id, 'Jaringan Komputer', 'XII TKJ 1']);
-  }
-  for (const [teacherId, subject, className] of rows) {
-    const id = `assign-${teacherId}-${subject}-${className}`.replace(/\s+/g, '-').toLowerCase();
-    added += assign.run(id, teacherId, subject, className).changes;
-  }
-  return added;
+function summary() {
+  const tables = [
+    'users', 'students', 'teachers', 'parent_students', 'teacher_assignments',
+    'schedules', 'grades', 'attendances', 'lesson_sessions', 'lesson_attendances',
+    'bills', 'notifications', 'settings', 'ekskul', 'prestasi'
+  ];
+  return Object.fromEntries(tables.map((table) => [table, db.prepare(`SELECT COUNT(*) n FROM ${table}`).get().n]));
 }
 
-const run = db.transaction(() => ({
-  users: seedUsers(),
-  students: seedStudents(),
-  teachers: seedTeachers(),
-  schedules: seedSchedules(),
-  grades: seedGrades(),
-  attendances: seedAttendances(),
-  lessonSessions: seedLessonSessions(),
-  bills: seedBills(),
-  settings: seedSettings(),
-  ekskul: seedEkskul(),
-  prestasi: seedPrestasi(),
-  relations: seedRelations()
-}));
+if (reset) {
+  const backup = backupDatabase();
+  if (backup) console.log(`Backup database: ${backup}`);
+  wipeDatabase();
+} else if (db.prepare('SELECT COUNT(*) n FROM students').get().n > 0) {
+  console.warn('Data lama dipertahankan. Jalankan "npm run seed:reset" untuk mengganti dengan data demo baru.');
+}
 
-const added = run();
-console.log('Demo seed complete. Inserted rows:', added);
+const seed = db.transaction(() => {
+  seedUsers();
+  seedStudents();
+  seedTeachers();
+  seedParentLinks();
+  seedAssignments();
+  seedSchedules();
+  seedGrades();
+  seedAttendances();
+  seedLessonSessions();
+  seedBills();
+  seedNotifications();
+  seedSettings();
+  seedEkskul();
+  seedPrestasi();
+});
+
+seed();
+
+console.log('Demo seed complete.');
+console.log(summary());
 console.log('Logins:');
 console.log('  admin@example.com / Password123');
 console.log('  guru@smk.id / guru123');
@@ -403,3 +451,5 @@ console.log('  guru2@smk.id / Password123');
 console.log('  guru3@smk.id / Password123');
 console.log('  kepalatu@smk.id / Password123');
 console.log('  stafftu@smk.id / Password123');
+console.log('  guru4@smk.id - guru93@smk.id / Password123');
+console.log('  ortu1@smk.id - ortu18@smk.id / Password123');

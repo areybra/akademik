@@ -131,6 +131,56 @@ check('jam sesuai aturan', () => {
   }
 });
 
+if (process.argv.includes('--db')) {
+  const db = require('../database');
+  const one = (sql, ...params) => db.prepare(sql).get(...params);
+  const all = (sql, ...params) => db.prepare(sql).all(...params);
+
+  check('db: 400 siswa', () => assert(one('SELECT COUNT(*) n FROM students').n === 400, 'count'));
+  check('db: 95 guru', () => assert(one('SELECT COUNT(*) n FROM teachers').n === 95, 'count'));
+  check('db: 18 kelas', () => assert(one('SELECT COUNT(DISTINCT class) n FROM students').n === 18, 'count'));
+  check('db: 119 akun', () => assert(one('SELECT COUNT(*) n FROM users').n === 119, 'count'));
+  check('db: 684 jadwal', () => assert(one('SELECT COUNT(*) n FROM schedules').n === 684, 'count'));
+  check('db: 234 penugasan', () => assert(one('SELECT COUNT(*) n FROM teacher_assignments').n === 234, 'count'));
+  check('db: 2400 nilai', () => assert(one('SELECT COUNT(*) n FROM grades').n === 2400, 'count'));
+  check('db: 2400 tagihan', () => assert(one('SELECT COUNT(*) n FROM bills').n === 2400, 'count'));
+  check('db: 7980 absensi harian', () => assert(one('SELECT COUNT(*) n FROM attendances').n === 7980, 'count'));
+  check('db: ada sesi mengajar', () => assert(one('SELECT COUNT(*) n FROM lesson_sessions').n > 0, 'kosong'));
+  check('db: 38 relasi orang tua', () => assert(one('SELECT COUNT(*) n FROM parent_students').n === 38, 'count'));
+  check('db: Jumat kosong', () => assert(one("SELECT COUNT(*) n FROM schedules WHERE day = 'Jumat'").n === 0, 'ada Jumat'));
+  check('db: Minggu ada', () => assert(one("SELECT COUNT(*) n FROM schedules WHERE day = 'Minggu'").n > 0, 'kosong'));
+  check('db: guru tidak bentrok', () => {
+    const rows = all(`SELECT day, time, teacher_id, COUNT(*) n FROM schedules
+      WHERE teacher_id IS NOT NULL GROUP BY day, time, teacher_id HAVING n > 1`);
+    assert(rows.length === 0, JSON.stringify(rows.slice(0, 3)));
+  });
+  check('db: 12 siswa lama utuh', () => {
+    const rows = all('SELECT id, name, class FROM students WHERE id <= ? ORDER BY id', 'std-012');
+    assert(rows.length === 12, `dapat ${rows.length}`);
+    assert(rows[0].name === 'Ahmad Fauzi', 'std-001 berubah');
+  });
+  check('db: 11 akun demo bisa login', () => {
+    const bcrypt = require('bcryptjs');
+    const accounts = [
+      ['admin@example.com', 'Password123'],
+      ['guru@smk.id', 'guru123'],
+      ['ortu@smk.id', 'ortu123'],
+      ['kepsek@smk.id', 'Password123'],
+      ['waka@smk.id', 'Password123'],
+      ['wali1@smk.id', 'Password123'],
+      ['guru1@smk.id', 'Password123'],
+      ['guru2@smk.id', 'Password123'],
+      ['guru3@smk.id', 'Password123'],
+      ['kepalatu@smk.id', 'Password123'],
+      ['stafftu@smk.id', 'Password123']
+    ];
+    for (const [email, password] of accounts) {
+      const user = one('SELECT password FROM users WHERE email = ?', email);
+      assert(user && bcrypt.compareSync(password, user.password), email);
+    }
+  });
+}
+
 const failed = checks.filter((item) => !item.ok);
 console.log(`\n${checks.length - failed.length}/${checks.length} checks passed`);
 if (failed.length > 0) process.exit(1);
