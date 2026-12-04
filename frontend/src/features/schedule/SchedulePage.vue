@@ -379,7 +379,7 @@ import { useExport } from '../../composables/useExport'
 import { useToastStore } from '../../stores/toastStore'
 import { useConfirmStore } from '../../stores/confirmStore'
 
-const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
 const dayOptions = DAYS
 const uid = useId()
 const CSV_HEADERS = ['Hari', 'Kelas', 'Mapel', 'Jam Mulai', 'Jam Selesai', 'Ruangan', 'Email Guru']
@@ -406,8 +406,7 @@ const exportSchedules = () => {
   exportToCsv(CSV_HEADERS, rows, 'jadwal-pelajaran')
 }
 
-const todayIndex = new Date().getDay()
-const initialDay = todayIndex === 0 ? 'Senin' : DAYS[todayIndex - 1] || 'Senin'
+const initialDay = DAYS[(new Date().getDay() + 6) % 7]
 const selectedDay = ref(initialDay)
 const selectedClassFilter = ref('')
 

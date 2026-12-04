@@ -7,7 +7,8 @@ const DAY_MAP = {
   rabu: 'Rabu',
   kamis: 'Kamis',
   jumat: 'Jumat',
-  sabtu: 'Sabtu'
+  sabtu: 'Sabtu',
+  minggu: 'Minggu'
 };
 const DAYS = new Set(Object.values(DAY_MAP));
 const MAX_ROWS = 500;
@@ -218,7 +219,7 @@ function planScheduleImport({ text, mode = 'merge', syncAssignments = false }) {
     }
 
     const rowErrors = [];
-    if (!day) rowErrors.push('Hari harus Senin sampai Sabtu');
+    if (!day) rowErrors.push('Hari harus Senin sampai Minggu');
     if (!className) rowErrors.push('Kelas wajib diisi');
     if (!subject) rowErrors.push('Mapel wajib diisi');
     if (!room) rowErrors.push('Ruangan wajib diisi');
