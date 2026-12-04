@@ -36,6 +36,7 @@ pnpm-debug.log*
 backend/uploads/
 
 # Artefak agen / audit lokal
+.superpowers/
 .agent-teams/
 security-audit/
 .team-board/
