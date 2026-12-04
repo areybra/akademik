@@ -74,6 +74,52 @@ Aturan yang berlaku di semua role:
 | `wali_kelas` | Dashboard, Siswa, Kelas, Jadwal, Mengajar, Ekskul, Prestasi, Tagihan |
 | `orang_tua` | Dashboard, Jadwal, Laporan Absensi, Laporan Nilai, Ekskul, Prestasi, Tagihan, Profil |
 
+## Data demo
+
+`npm run seed` mengisi sekolah contoh yang konsisten untuk semua modul:
+
+| Data | Jumlah |
+|---|---|
+| Rombel | 18 (X, XI, XII × RPL, TKJ, MM, APHPi, TPTL, DPB) |
+| Siswa | 400 (22–23 per kelas) |
+| Guru | 95, masing-masing punya 1–4 penugasan |
+| Penugasan guru | 234 (13 mapel per kelas) |
+| Jadwal | 684 baris (38 per kelas) |
+| Nilai | 2.400 (6 mapel umum per siswa) |
+| Tagihan | 2.400 (6 bulan SPP per siswa) |
+
+Jam sekolah: Senin–Kamis `08:00 - 13:45` (7 jam pelajaran), Sabtu dan Minggu `10:00 - 13:45` (5 jam pelajaran), Jumat libur tanpa jadwal. Jadwal Sabtu dan Minggu sengaja mulai pukul 10:00.
+
+Seed aman dijalankan berulang: baris yang sudah ada tidak diubah. Untuk mengganti data lama, pakai `npm run seed:reset`; perintah ini membuat backup di `backend/backups/` sebelum mengosongkan tabel.
+
+## Menjalankan
+
+Prasyarat: Node.js 18 atau lebih baru. `better-sqlite3` butuh Python dan C++ build tools bila paket biner belum tersedia untuk sistem Anda.
+
+### Windows
+
+1. Clone repositori lalu masuk ke foldernya.
+2. Jalankan `npm run install:all` sekali untuk memasang dependensi backend dan frontend.
+3. Salin `backend\.env.example` menjadi `backend\.env`, lalu isi `JWT_SECRET` dengan nilai acak yang kuat (minimal 16 karakter).
+4. Salin `frontend\.env.example` menjadi `frontend\.env`.
+5. Jalankan `cd backend` lalu `npm run seed` untuk mengisi data demo.
+6. Terminal pertama: `npm run dev:backend` dari root, buka `http://localhost:3000`.
+7. Terminal kedua: `npm run dev:frontend` dari root, buka `http://localhost:5173`.
+
+### Linux dan macOS
+
+1. Clone repositori lalu masuk ke foldernya.
+2. Jalankan `npm run install:all`.
+3. `cp backend/.env.example backend/.env`, lalu isi `JWT_SECRET` dengan nilai acak yang kuat.
+4. `cp frontend/.env.example frontend/.env`.
+5. `cd backend && npm run seed`, lalu kembali ke root.
+6. Terminal pertama: `npm run dev:backend`.
+7. Terminal kedua: `npm run dev:frontend`.
+
+Backend menolak start bila `JWT_SECRET` kosong. Vite mem-proxy `/api` ke port 3000, jadi tidak perlu mengatur CORS saat pengembangan.
+
+Alternatif otomatis: `setup.bat` untuk Windows, `setup.sh` untuk Linux dan macOS. Keduanya membuat file `.env`, memasang dependensi, dan menjalankan seed demo, lalu mencetak URL dan akun login. Atur `CI=1` untuk melewati `pause` di Windows.
+
 ## Akun demo
 
 Dibuat oleh `npm run seed` dan aman dijalankan berulang. Password peka huruf besar dan kecil.
@@ -85,10 +131,12 @@ Dibuat oleh `npm run seed` dan aman dijalankan berulang. Password peka huruf bes
 | Supervisor | `waka@smk.id` | `Password123` | Akun supervisor kedua, izin sama |
 | Kepala TU | `kepalatu@smk.id` | `Password123` | Administrasi dan keuangan |
 | Staf TU | `stafftu@smk.id` | `Password123` | Administrasi dan keuangan |
-| Guru Mapel | `guru1@smk.id` | `Password123` | Bahasa Indonesia, X RPL 1, XI RPL 1, XII TKJ 1 |
-| Wali Kelas | `wali1@smk.id` | `Password123` | X RPL 1, juga guru Matematika |
+| Guru Mapel | `guru1@smk.id` | `Password123` | Penugasan mengikuti data seed |
+| Wali Kelas | `wali1@smk.id` | `Password123` | Wali X RPL 1, juga guru Matematika |
 | Guru | `guru@smk.id` | `guru123` | Role lama, Informatika dan Pemrograman Web |
 | Orang Tua | `ortu@smk.id` | `ortu123` | Anak: `std-001` dan `std-002` |
+| Guru Mapel | `guru4@smk.id`–`guru93@smk.id` | `Password123` | 90 akun guru tambahan, satu profil guru per akun |
+| Orang Tua | `ortu1@smk.id`–`ortu18@smk.id` | `Password123` | Satu akun per kelas, masing-masing dua anak |
 
 Uji login:
 
@@ -99,31 +147,6 @@ curl -X POST http://localhost:3000/api/auth/login \
 ```
 
 Akun siswa tidak ada lagi. Data di tabel `students` tetap utuh dan diakses lewat orang tua atau wali kelas.
-
-## Menjalankan
-
-Prasyarat: Node.js 18 atau lebih baru.
-
-```bash
-# 1. Instal dependensi dari root
-npm run install:all
-
-# 2. Terminal pertama: backend
-cd backend
-cp .env.example .env      # isi JWT_SECRET
-npm run seed              # data demo
-npm run dev               # http://localhost:3000
-```
-
-```bash
-# 3. Terminal kedua: frontend
-cd frontend
-npm run dev               # http://localhost:5173
-```
-
-Backend menolak start bila `JWT_SECRET` kosong. Vite mem-proxy `/api` ke port 3000, jadi tidak perlu mengatur CORS saat pengembangan.
-
-Alternatif: `setup.bat` untuk Windows, `setup.sh` untuk Linux dan macOS.
 
 ## Alur sesi mengajar
 
@@ -142,13 +165,16 @@ akademik/
 │  ├─ database.js            # Skema SQLite dan migrasi idempoten
 │  ├─ scope.js               # Cakupan data per peran
 │  ├─ middleware/            # authenticateToken dan authorizeRoles
-│  ├─ lib/                   # Notifikasi dan kapabilitas guru
+│  ├─ lib/                   # Notifikasi, kapabilitas guru, impor jadwal
 │  ├─ routes/                # auth, students, teachers, schedules, teaching,
 │  │                         # grades, attendances, billings, ekskul, prestasi,
 │  │                         # relations, users, portal, dashboard
 │  ├─ scripts/               # seed demo, seed test, seed notifikasi
+│  │  ├─ seed/               # Generator data sekolah dan jadwal
+│  │  └─ verifySeed.js       # Verifikasi data seed (murni dan database)
 │  ├─ smoke-run.cjs          # Smoke test API, menjalankan server sendiri
-│  ├─ smoke-roles.mjs        # Matriks izin, 37 pemeriksaan
+│  ├─ smoke-roles.mjs        # Matriks izin, 38 pemeriksaan
+│  ├─ smoke-accounts.mjs     # Siklus akun dan relasi
 │  └─ stress-test.js         # Uji beban
 ├─ frontend/
 │  ├─ src/
@@ -170,7 +196,10 @@ akademik/
 | root | `npm run install:all` | Instal dependensi backend dan frontend |
 | root | `npm run dev:backend` | Jalankan backend dengan nodemon |
 | root | `npm run dev:frontend` | Jalankan frontend Vite |
-| backend | `npm run seed` | Isi data demo |
+| backend | `npm run seed` | Isi data demo tanpa menghapus data lama |
+| backend | `npm run seed:reset` | Backup database lalu kosongkan dan isi ulang data demo |
+| backend | `npm run seed:verify` | Verifikasi data murni dan isi database |
+| backend | `npm run smoke` | Jalankan server sementara dan seluruh smoke test |
 | backend | `npm run seed:test` | Isi data untuk pengujian |
 | backend | `npm run seed:notif` | Isi contoh notifikasi |
 | backend | `npm run seed:admin` | Buat akun admin saja |
@@ -180,30 +209,44 @@ akademik/
 
 ## Pengujian
 
+Urutan yang disarankan dari root proyek:
+
 ```bash
 cd backend
-
-# Matriks izin, butuh server berjalan di :3000 dan data demo
-npm run seed
-node smoke-roles.mjs
-
-# Smoke test API, menjalankan server sendiri
-node smoke-run.cjs
-
-# Uji beban, butuh server berjalan
-node stress-test.js 80 25
+npm run seed:reset      # backup lalu isi ulang data demo sekolah
+npm run seed:verify     # 47 pemeriksaan data murni + database
+npm run smoke           # server sementara + smoke-roles + smoke-accounts + pembersihan
 
 cd ../frontend
-npm run build
+npm run build           # type check dan build produksi
+npm run check:roots
+npm run check:contrast
 ```
 
-`smoke-roles.mjs` memeriksa 37 hal: login semua role, izin baca dan tulis, pembatasan data per role, serta isolasi data orang tua.
+Catatan pengujian:
+
+- `npm run seed:reset` membuat backup `backend/backups/school-<stamp>.db` sebelum mengosongkan tabel.
+- `npm run smoke` menjalankan server sendiri, menunggu root endpoint siap, lalu menjalankan `smoke-roles.mjs` (38 pemeriksaan izin dan cakupan), `smoke-accounts.mjs` (siklus akun dan relasi), dan `smoke-clean.cjs`. Tidak perlu menyalakan backend lebih dulu.
+- `smoke-accounts.mjs` membuat profil guru uji melalui API dan membersihkannya lagi. Aksi smoke (misalnya unggah bukti bayar dan tambah nilai) dapat meninggalkan notifikasi contoh; jalankan `npm run seed:reset` bila ingin data demo kembali persis seperti semula.
+- Uji beban membutuhkan server yang sedang berjalan: `node backend/stress-test.js 80 25`.
 
 ## Catatan
 
 - Tidak di-commit: `.env`, file database dan upload, hasil build, log, serta artefak agen dan audit lokal (lihat `.gitignore`).
-- Data demo berisi 12 siswa, 5 guru, dan 72 jadwal Senin sampai Sabtu.
+- Data demo berisi 18 rombel, 400 siswa, 95 guru, dan 684 jadwal; Jumat libur, Sabtu dan Minggu masuk mulai pukul 10:00.
 - Role `siswa`, `kepala_sekolah`, dan `waka` sudah tidak dipakai. Akun siswa lama dihapus, sedangkan `kepala_sekolah` dan `waka` digabung menjadi `supervisor`.
+- Mengecek data langsung: `cd backend && node -e "const db=require('./database');console.log(db.prepare('SELECT class, COUNT(*) n FROM students GROUP BY class').all())"`.
+
+## Troubleshooting
+
+| Gejala | Penyebab dan solusi |
+|---|---|
+| Backend menolak start, `JWT_SECRET` kosong | Isi `JWT_SECRET` di `backend/.env` dengan nilai acak minimal 16 karakter. |
+| `EADDRINUSE` port 3000 | Hentikan proses lain di port 3000, atau ubah `PORT` di `backend/.env` dan sesuaikan proxy Vite. |
+| `better-sqlite3` gagal dipasang | Pasang Python 3 dan C++ build tools (Visual Studio Build Tools di Windows, `build-essential` di Linux), lalu ulangi `npm install`. |
+| `database is locked` | Hentikan backend dan proses seed lain, lalu ulangi `npm run seed:reset`. |
+| Seed tidak menambah apa pun | Itu perilaku normal bila data demo sudah ada. Pakai `npm run seed:reset` untuk mengganti total. |
+| Ingin data sekolah sendiri | Ubah `backend/scripts/seed/schoolData.js` lalu `npm run seed:reset`; verifikasi dengan `npm run seed:verify`. |
 
 ---
 
