@@ -76,7 +76,7 @@ check('staff_tu POST /students = 201/200', [200, 201].includes(await status('sta
 // Ekskul write
 check('guru_mapel POST /ekskul = 403', await status('guru1', 'POST', '/ekskul', { name: 'x' }), 403);
 check('supervisor POST /ekskul = 201/200', [200, 201].includes(await status('waka', 'POST', '/ekskul', { nama: 'Smoke Ekskul', deskripsi: 'x' })), true);
-const newAssignment = await req(tokens.waka, 'POST', '/relations/teacher-assignments', { teacherEmail: 'guru2@smk.id', subject: 'Bahasa Inggris', class: 'X RPL 1' });
+const newAssignment = await req(tokens.waka, 'POST', '/relations/teacher-assignments', { teacherEmail: 'guru2@smk.id', subject: 'Bahasa Inggris', class: 'X UJI 1' });
 check('supervisor POST /teacher-assignments = 201/200', [200, 201].includes(newAssignment.status), true);
 if (newAssignment.body?.id) await req(tokens.admin, 'DELETE', `/relations/teacher-assignments/${newAssignment.body.id}`);
 
@@ -128,20 +128,33 @@ const otherBill = allBills.find((b) => !['std-001', 'std-002'].includes(b.studen
 check('orang_tua PUT tagihan anak lain = 403', (await req(tokens.ortu, 'PUT', `/bills/${otherBill.id}`, { paymentProof: 'data:image/png;base64,AA==', proofFilename: 'bukti.png' })).status, 403);
 check('orang_tua PUT tagihan anak sendiri = 200', (await req(tokens.ortu, 'PUT', `/bills/${list(ortuBills)[0].id}`, { paymentProof: 'data:image/png;base64,AA==', proofFilename: 'bukti.png' })).status, 200);
 
-// Relasi guru -> mapel/kelas (guru1 = Agus, Bahasa Indonesia di 3 kelas)
-const guruClasses = ['X RPL 1', 'XI RPL 1', 'XII TKJ 1'];
+// Relasi guru -> mapel/kelas (guru1 = Agus; penugasan mengikuti data seed)
+const guruOwnAssignments = list(await req(tokens.guru1, 'GET', '/teaching/assignments'));
+const guruClasses = [...new Set(guruOwnAssignments.map((a) => a.class))];
+const guruSubjects = new Set(guruOwnAssignments.map((a) => a.subject));
+check('guru1 punya penugasan', guruOwnAssignments.length > 0, true);
 const guruStudents = await req(tokens.guru1, 'GET', '/students');
 check('guru_mapel /students hanya kelas yang diampu', list(guruStudents).length > 0 && list(guruStudents).every((s) => guruClasses.includes(s.class)), true);
 
 const guruGradesScoped = await req(tokens.guru1, 'GET', '/grades');
-check('guru_mapel /grades hanya mapel yang diampu', list(guruGradesScoped).length > 0 && list(guruGradesScoped).every((g) => g.subject === 'Bahasa Indonesia'), true);
+check('guru_mapel /grades hanya mapel yang diampu', list(guruGradesScoped).length > 0 && list(guruGradesScoped).every((g) => guruSubjects.has(g.subject)), true);
 
+const allStudents = list(await req(tokens.admin, 'GET', '/students'));
+const allAssignments = list(await req(tokens.admin, 'GET', '/relations/teacher-assignments'));
 const xStudent = list(guruStudents)[0];
-const xiStudent = list(await req(tokens.admin, 'GET', '/students')).find((s) => s.class === 'XI RPL 1');
+const xAssignment = guruOwnAssignments.find((a) => a.class === xStudent.class);
+const xiStudent = allStudents.find((s) => s.class === 'XI RPL 1');
+const foreignSubject = allAssignments.map((a) => a.subject).find((subject) => !guruSubjects.has(subject));
+const guru3Classes = new Set(
+  list(await req(tokens.guru3, 'GET', '/teaching/assignments'))
+    .filter((a) => a.subject === 'Jaringan Komputer')
+    .map((a) => a.class)
+);
+const outsiderStudent = allStudents.find((s) => !guru3Classes.has(s.class));
 const gradeBody = (student, subject) => ({ studentId: student.id, studentName: student.name, subject, score: 90, date: '2030-01-01' });
-check('guru_mapel POST nilai mapel lain = 403', (await req(tokens.guru1, 'POST', '/grades', gradeBody(xStudent, 'Matematika'))).status, 403);
-check('guru3 POST nilai kelas lain = 403', (await req(tokens.guru3, 'POST', '/grades', gradeBody(xStudent, 'Jaringan Komputer'))).status, 403);
-const goodGrade = await req(tokens.guru1, 'POST', '/grades', gradeBody(xStudent, 'Bahasa Indonesia'));
+check('guru_mapel POST nilai mapel lain = 403', (await req(tokens.guru1, 'POST', '/grades', gradeBody(xStudent, foreignSubject))).status, 403);
+check('guru3 POST nilai kelas lain = 403', (await req(tokens.guru3, 'POST', '/grades', gradeBody(outsiderStudent, 'Jaringan Komputer'))).status, 403);
+const goodGrade = await req(tokens.guru1, 'POST', '/grades', gradeBody(xStudent, xAssignment.subject));
 check('guru_mapel POST nilai mapel sendiri = 201', goodGrade.status, 201);
 if (goodGrade.body?.id) await req(tokens.admin, 'DELETE', `/grades/${goodGrade.body.id}`);
 

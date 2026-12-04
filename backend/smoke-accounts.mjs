@@ -38,6 +38,7 @@ const login = async (email, password) => {
 };
 
 const createdIds = [];
+const createdTeacherProfileIds = [];
 
 const run = async () => {
   // 1. Login admin demo.
@@ -77,13 +78,25 @@ const run = async () => {
   check('GET /portal/summary ortu = 200', portal.status, 200);
   check('portal children[0].id = std-001', portal.body?.children?.[0]?.id, 'std-001');
 
-  // 5. Buat akun guru_mapel + penugasan.
+  // 5. Buat profil guru + akun guru_mapel + penugasan.
+  const createProfile = await request(adminToken, 'POST', '/teachers', {
+    name: 'Smoke Guru Mapel',
+    niup: `SMOKE-GURU-${stamp}`,
+    gender: 'L',
+    subjects: ['Bahasa Inggris'],
+    classes: ['X UJI 1']
+  });
+  check('POST /teachers profil uji = 201', createProfile.status, 201);
+  const teacherProfileId = createProfile.body?.id;
+  if (teacherProfileId) createdTeacherProfileIds.push(teacherProfileId);
+
   const createTeacher = await request(adminToken, 'POST', '/users', {
     name: 'Smoke Guru Mapel',
     email: teacherEmail,
     password: PASSWORD,
     role: 'guru_mapel',
-    assignments: [{ subject: 'Bahasa Inggris', class: 'XI RPL 1' }]
+    teacherId: teacherProfileId,
+    assignments: [{ subject: 'Bahasa Inggris', class: 'X UJI 1' }]
   });
   check('POST /users guru_mapel = 201', createTeacher.status, 201);
   check('akun guru punya 1 penugasan', createTeacher.body?.assignments?.length, 1);
@@ -134,6 +147,10 @@ const run = async () => {
   for (const id of createdIds) {
     const removed = await request(adminToken, 'DELETE', `/users/${id}`);
     check(`DELETE /users/${id} = 200`, removed.status, 200);
+  }
+  for (const id of createdTeacherProfileIds) {
+    const removed = await request(adminToken, 'DELETE', `/teachers/${id}`);
+    check(`DELETE /teachers/${id} = 200`, removed.status, 200);
   }
   const relations = await request(adminToken, 'GET', '/relations/parents');
   const leftoverParents = (relations.body || []).filter((item) => item.parent_email === parentEmail);
