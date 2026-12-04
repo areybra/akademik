@@ -41,6 +41,25 @@ Manajemen akademik sekolah dalam satu aplikasi: data siswa, jadwal, sesi mengaja
 
 Ekspor CSV tersedia di halaman data. Hak ekspor mengikuti peran pada halaman tersebut dan dipisah dari hak tulis, jadi ada peran yang boleh mengekspor tanpa boleh mengubah data.
 
+## Contoh tampilan
+
+Cuplikan beberapa halaman utama dengan data demo. Tidak semua halaman setiap peran ditampilkan.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/login.png" alt="Halaman login"><br><sub><b>Login</b> — masuk dengan akun demo atau email sekolah.</sub></td>
+    <td width="50%"><img src="docs/screenshots/dashboard-admin.png" alt="Dashboard admin"><br><sub><b>Dashboard admin</b> — ringkasan 400 siswa, 95 guru, kehadiran, dan tunggakan.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/siswa-admin.png" alt="Manajemen siswa"><br><sub><b>Data siswa</b> — 400 siswa di 18 rombel, dengan filter dan ekspor.</sub></td>
+    <td width="50%"><img src="docs/screenshots/jadwal-admin.png" alt="Jadwal pelajaran"><br><sub><b>Jadwal</b> — Jumat libur, Sabtu dan Minggu mulai pukul 10:00.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/mengajar-guru.png" alt="Halaman mengajar guru"><br><sub><b>Mengajar (guru)</b> — sesi per tanggal, status terkirim, dan mapel yang diampu.</sub></td>
+    <td width="50%"><img src="docs/screenshots/tagihan-ortu.png" alt="Tagihan orang tua"><br><sub><b>Tagihan (orang tua)</b> — sisa tagihan, riwayat, dan unggah bukti bayar.</sub></td>
+  </tr>
+</table>
+
 ## Peran dan akses
 
 | Peran | Nilai role | Cakupan |
